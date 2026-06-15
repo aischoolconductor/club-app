@@ -26,6 +26,7 @@ const envSchema = z.object({
   S3_SECRET_KEY: z.string().optional(),
   OPENAI_API_KEY: z.string().optional(),
   SCRAPE_DEFAULT_URL: z.string().url().optional(),
+  ADMIN_CHECKIN_PIN: z.string().default("0000"),
 });
 
 export type EnvConfig = z.infer<typeof envSchema>;

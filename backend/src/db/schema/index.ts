@@ -49,7 +49,17 @@ export const loyaltySourceEnum = pgEnum("loyalty_source", [
   "purchase",
   "admin",
 ]);
-export const checkInMethodEnum = pgEnum("check_in_method", ["qr", "manual"]);
+export const checkInMethodEnum = pgEnum("check_in_method", [
+  "qr",
+  "pin",
+  "manual",
+]);
+export const loyaltyBonusTypeEnum = pgEnum("loyalty_bonus_type", [
+  "free_ticket",
+  "bar_discount",
+  "guest_pass",
+  "other",
+]);
 
 // ─── Club metadata ───────────────────────────────────────────────────────────
 
@@ -291,10 +301,13 @@ export const checkIns = pgTable(
       .references(() => events.id),
     ticket_id: uuid("ticket_id").references(() => tickets.id),
     method: checkInMethodEnum("method").notNull().default("qr"),
-    timestamp: timestamp("timestamp", { withTimezone: true })
+    checked_in_at: timestamp("checked_in_at", { withTimezone: true })
       .notNull()
       .defaultNow(),
     checked_by: uuid("checked_by").references(() => users.id),
+    created_at: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
   },
   (t) => [
     index("checkin_user_idx").on(t.user_id),
@@ -318,6 +331,29 @@ export const loyaltyPoints = pgTable(
       .defaultNow(),
   },
   (t) => [index("loyalty_user_idx").on(t.user_id)],
+);
+
+export const loyaltyBonuses = pgTable(
+  "loyalty_bonuses",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    user_id: uuid("user_id")
+      .notNull()
+      .references(() => users.id),
+    type: loyaltyBonusTypeEnum("type").notNull(),
+    description: text("description"),
+    value: text("value").notNull(),
+    expires_at: timestamp("expires_at", { withTimezone: true }),
+    is_redeemed: boolean("is_redeemed").notNull().default(false),
+    redeemed_at: timestamp("redeemed_at", { withTimezone: true }),
+    assigned_by: uuid("assigned_by")
+      .notNull()
+      .references(() => users.id),
+    created_at: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => [index("loyalty_bonus_user_idx").on(t.user_id)],
 );
 
 export const loyaltyRewards = pgTable("loyalty_rewards", {
@@ -359,6 +395,8 @@ export const blogPosts = pgTable(
     body: text("body").notNull(),
     excerpt: text("excerpt"),
     cover_url: varchar("cover_url", { length: 512 }),
+    cover_gradient: varchar("cover_gradient", { length: 255 }),
+    emoji: varchar("emoji", { length: 10 }),
     status: blogPostStatusEnum("status").notNull().default("draft"),
     author_id: uuid("author_id")
       .notNull()
@@ -552,6 +590,7 @@ export const usersRelations = relations(users, ({ many, one }) => ({
   sessions: many(sessions),
   checkIns: many(checkIns),
   loyaltyPoints: many(loyaltyPoints),
+  loyaltyBonuses: many(loyaltyBonuses),
   rewardRedemptions: many(rewardRedemptions),
   orders: many(orders),
   tickets: many(tickets),
@@ -617,6 +656,17 @@ export const ticketsRelations = relations(tickets, ({ one }) => ({
   }),
 }));
 
+export const loyaltyBonusesRelations = relations(loyaltyBonuses, ({ one }) => ({
+  user: one(users, {
+    fields: [loyaltyBonuses.user_id],
+    references: [users.id],
+  }),
+  assigner: one(users, {
+    fields: [loyaltyBonuses.assigned_by],
+    references: [users.id],
+  }),
+}));
+
 export const blogPostsRelations = relations(blogPosts, ({ one }) => ({
   author: one(users, { fields: [blogPosts.author_id], references: [users.id] }),
 }));
@@ -648,6 +698,7 @@ export type OrderItem = InferSelectModel<typeof orderItems>;
 export type Ticket = InferSelectModel<typeof tickets>;
 export type CheckIn = InferSelectModel<typeof checkIns>;
 export type LoyaltyPoint = InferSelectModel<typeof loyaltyPoints>;
+export type LoyaltyBonus = InferSelectModel<typeof loyaltyBonuses>;
 export type LoyaltyReward = InferSelectModel<typeof loyaltyRewards>;
 export type RewardRedemption = InferSelectModel<typeof rewardRedemptions>;
 export type BlogPost = InferSelectModel<typeof blogPosts>;
