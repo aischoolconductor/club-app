@@ -10,6 +10,7 @@ import { blogRouter } from "./routers/blog";
 import { chatRouter } from "./routers/chat";
 import { ratingsRouter } from "./routers/ratings";
 import { proposalsRouter } from "./routers/proposals";
+import { menuRouter } from "./routers/menu";
 
 export const appRouter = router({
   clubs: clubsRouter,
@@ -23,6 +24,7 @@ export const appRouter = router({
   chat: chatRouter,
   ratings: ratingsRouter,
   proposals: proposalsRouter,
+  menu: menuRouter,
 });
 
 export type AppRouter = typeof appRouter;
