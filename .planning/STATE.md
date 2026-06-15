@@ -17,7 +17,7 @@ requirements_complete: 25
 See: .planning/PROJECT.md (updated 2026-06-12)
 
 **Core value:** Посетитель видит календарь событий клуба и покупает билет прямо в приложении
-**Current focus:** v1 Complete — all 10 phases delivered
+**Current focus:** v1 Complete — all 10 phases delivered. Backend live at localhost:3001, PostgreSQL running via Docker, Frontend at localhost:8080. Awaiting API keys from user for production readiness.
 
 ## Phase Status
 
@@ -58,19 +58,37 @@ See: .planning/PROJECT.md (updated 2026-06-12)
 - **Auth model:** Invite-code only (Better Auth)
 - **Payments:** Stripe
 - **Risks tracked:** 13 (see `.planning/research/PITFALLS.md`)
+- **Infrastructure:** Docker PostgreSQL 17, Backend localhost:3001, Frontend localhost:8080
+- **TypeScript:** Backend 0 errors, Frontend 0 errors (original 3 fixed), Mobile 0 errors
 
 ## Recent Activity
 
-- 2026-06-15: Phase 10 complete — Menu API + wired menu/contact/onboarding/admin.menu + build verified
+- 2026-06-15: All 10 phases complete. v1.1 + v2 features also implemented (chat, ratings, proposals, blog, loyalty, menu, contact)
+- 2026-06-15: Docker PostgreSQL 17 running, migrations applied, seed data loaded
+- 2026-06-15: Backend API server live at localhost:3001 (health OK, tRPC responding)
+- 2026-06-15: Frontend dev server live at localhost:8080
+- 2026-06-15: Mobile app screens complete (blog, menu, contact, proposals, ratings added)
+- 2026-06-15: 3 pre-existing TypeScript errors fixed — frontend now 0 errors
 - 2026-06-15: Phase 1 complete — Backend API + DB schema + Branding + Provisioning
 - 2026-06-12: Project initialized via GSD new-project
 - 2026-06-12: Research completed (STACK, FEATURES, ARCHITECTURE, PITFALLS, SUMMARY)
 - 2026-06-12: Requirements defined (25 v1, 6 v1.1, 7 v2)
 - 2026-06-12: Roadmap created (10 phases, fine granularity, mvp mode)
 
-## Blockers
+## Blockers — User Action Required
 
-(None)
+| # | Blocker | What to provide | Where to put it |
+|---|---------|----------------|-----------------|
+| 1 | Stripe payments | `STRIPE_SECRET_KEY` + `STRIPE_WEBHOOK_SECRET` | `backend/.env` |
+| 2 | Email sending (password reset) | SMTP credentials or SendGrid/Resend API key | `backend/.env` |
+| 3 | Content scraper | `OPENAI_API_KEY` (for LLM extraction) | `backend/.env` |
+| 4 | File uploads (logos, posters) | S3-compatible credentials (AWS S3, Cloudflare R2, etc.) | `backend/.env` |
+| 5 | iOS build | Apple Developer account ($99/year) | App Store Connect |
+| 6 | Android build | Google Play Developer account ($25 one-time) | Google Play Console |
+| 7 | Production domains | Domain names per white-label instance | DNS provider |
+| 8 | Production database | Managed PostgreSQL (Supabase, Railway, Neon, etc.) | `backend/.env` DATABASE_URL |
+
+After providing keys 1-4, the app is fully functional locally. Keys 5-8 needed for production deployment.
 
 ## Decisions Log
 
