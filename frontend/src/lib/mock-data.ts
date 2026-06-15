@@ -7,15 +7,19 @@ export interface ClubEvent {
   date: string; // ISO
   endDate?: string;
   location: string;
-  price: number;
+  price?: number;
   capacity: number;
-  sold: number;
+  sold?: number;
   category: EventCategory;
   status: "draft" | "published" | "cancelled";
   posterGradient: string;
-  emoji: string;
+  emoji?: string;
   description: string;
   rating?: number;
+  /** From API: poster image URL, shown if present */
+  posterUrl?: string;
+  /** From API: per-type ticket pricing */
+  ticketTypes?: Array<{ name: string; price: number; capacity: number; sold: number }>;
 }
 
 const g = (a: string, b: string, c: string) =>
@@ -184,11 +188,46 @@ export interface InviteCode {
 }
 
 export const inviteCodes: InviteCode[] = [
-  { code: "VELVET-2026", type: "multi", used: 12, total: 50, expiry: "2026-12-31", status: "active" },
-  { code: "PRESS-NOIR-44", type: "single", used: 1, total: 1, expiry: "2026-07-01", status: "exhausted" },
-  { code: "GUEST-LMNT-09A", type: "single", used: 0, total: 1, expiry: "2026-08-15", status: "active" },
-  { code: "OPENING-NIGHT", type: "batch", used: 87, total: 100, expiry: "2026-06-30", status: "active" },
-  { code: "ARCHIVE-V1", type: "multi", used: 30, total: 30, expiry: "2026-05-01", status: "revoked" },
+  {
+    code: "VELVET-2026",
+    type: "multi",
+    used: 12,
+    total: 50,
+    expiry: "2026-12-31",
+    status: "active",
+  },
+  {
+    code: "PRESS-NOIR-44",
+    type: "single",
+    used: 1,
+    total: 1,
+    expiry: "2026-07-01",
+    status: "exhausted",
+  },
+  {
+    code: "GUEST-LMNT-09A",
+    type: "single",
+    used: 0,
+    total: 1,
+    expiry: "2026-08-15",
+    status: "active",
+  },
+  {
+    code: "OPENING-NIGHT",
+    type: "batch",
+    used: 87,
+    total: 100,
+    expiry: "2026-06-30",
+    status: "active",
+  },
+  {
+    code: "ARCHIVE-V1",
+    type: "multi",
+    used: 30,
+    total: 30,
+    expiry: "2026-05-01",
+    status: "revoked",
+  },
 ];
 
 export interface ClubUser {
@@ -202,11 +241,51 @@ export interface ClubUser {
 }
 
 export const users: ClubUser[] = [
-  { id: "u1", name: "Iris Volkova", email: "iris@volkova.io", joinedAt: "2025-09-12", attended: 18, status: "active", avatar: "IV" },
-  { id: "u2", name: "Marc Beaumont", email: "marc.b@maison.fr", joinedAt: "2025-10-04", attended: 11, status: "active", avatar: "MB" },
-  { id: "u3", name: "Hana Sato", email: "hana@sato.jp", joinedAt: "2026-01-22", attended: 6, status: "active", avatar: "HS" },
-  { id: "u4", name: "Дима Орлов", email: "d.orlov@mail.ru", joinedAt: "2026-02-14", attended: 4, status: "active", avatar: "ДО" },
-  { id: "u5", name: "Luca Rinaldi", email: "luca@rinaldi.it", joinedAt: "2026-03-08", attended: 2, status: "banned", avatar: "LR" },
+  {
+    id: "u1",
+    name: "Iris Volkova",
+    email: "iris@volkova.io",
+    joinedAt: "2025-09-12",
+    attended: 18,
+    status: "active",
+    avatar: "IV",
+  },
+  {
+    id: "u2",
+    name: "Marc Beaumont",
+    email: "marc.b@maison.fr",
+    joinedAt: "2025-10-04",
+    attended: 11,
+    status: "active",
+    avatar: "MB",
+  },
+  {
+    id: "u3",
+    name: "Hana Sato",
+    email: "hana@sato.jp",
+    joinedAt: "2026-01-22",
+    attended: 6,
+    status: "active",
+    avatar: "HS",
+  },
+  {
+    id: "u4",
+    name: "Дима Орлов",
+    email: "d.orlov@mail.ru",
+    joinedAt: "2026-02-14",
+    attended: 4,
+    status: "active",
+    avatar: "ДО",
+  },
+  {
+    id: "u5",
+    name: "Luca Rinaldi",
+    email: "luca@rinaldi.it",
+    joinedAt: "2026-03-08",
+    attended: 2,
+    status: "banned",
+    avatar: "LR",
+  },
 ];
 
 export interface BlogPost {
@@ -263,15 +342,31 @@ export const menu: MenuSection[] = [
   {
     category: "Specials",
     items: [
-      { name: "Neon Negroni", description: "Campari, gin, vermouth, smoked orange peel, edible glow.", price: 18 },
-      { name: "Velvet Dust", description: "Mezcal, blackberry, lime, charcoal salt rim.", price: 19 },
-      { name: "Chef's Tasting · 5 courses", description: "Seasonal, vegetable-led, paired on request.", price: 95 },
+      {
+        name: "Neon Negroni",
+        description: "Campari, gin, vermouth, smoked orange peel, edible glow.",
+        price: 18,
+      },
+      {
+        name: "Velvet Dust",
+        description: "Mezcal, blackberry, lime, charcoal salt rim.",
+        price: 19,
+      },
+      {
+        name: "Chef's Tasting · 5 courses",
+        description: "Seasonal, vegetable-led, paired on request.",
+        price: 95,
+      },
     ],
   },
   {
     category: "Bar",
     items: [
-      { name: "Espresso Martini", description: "House cold-brew, vanilla vodka, Mr. Black.", price: 16 },
+      {
+        name: "Espresso Martini",
+        description: "House cold-brew, vanilla vodka, Mr. Black.",
+        price: 16,
+      },
       { name: "Whisky Sour", description: "Bourbon, lemon, aquafaba, Angostura bloom.", price: 17 },
       { name: "Sake Highball", description: "Junmai, soda, yuzu.", price: 14 },
       { name: "Glass of Natural Wine", description: "Ask for tonight's pour.", price: 13 },
@@ -281,7 +376,11 @@ export const menu: MenuSection[] = [
     category: "Kitchen",
     items: [
       { name: "Beef Tartare", description: "Brioche, smoked yolk, cured shallot.", price: 22 },
-      { name: "Truffle Tagliolini", description: "Egg yolk, parmigiano, black truffle.", price: 26 },
+      {
+        name: "Truffle Tagliolini",
+        description: "Egg yolk, parmigiano, black truffle.",
+        price: 26,
+      },
       { name: "Charred Aubergine", description: "Tahini, pomegranate, sumac.", price: 18 },
       { name: "Dark Chocolate, Olive Oil & Salt", description: "70% single origin.", price: 12 },
     ],
@@ -299,11 +398,43 @@ export interface ChatMessage {
 }
 
 export const chatMessages: ChatMessage[] = [
-  { id: "m1", author: "Iris V.", initials: "IV", time: "22:01", text: "Anyone heading to Midnight Synth tonight? Looking for a +1." },
-  { id: "m2", author: "Marc B.", initials: "MB", time: "22:03", text: "I'll be there from 23:00, find me by the modular wall." },
-  { id: "m3", author: "Concierge", initials: "CL", time: "22:05", text: "Reminder: dress code is dark elegant tonight. Coat check opens at 21:30.", admin: true },
-  { id: "m4", author: "Hana S.", initials: "HS", time: "22:09", text: "Loved the listening session last week — when is Vol. 13? 🙏" },
-  { id: "m5", author: "You", initials: "YO", time: "22:11", text: "On my way. Save me a seat by the bar.", me: true },
+  {
+    id: "m1",
+    author: "Iris V.",
+    initials: "IV",
+    time: "22:01",
+    text: "Anyone heading to Midnight Synth tonight? Looking for a +1.",
+  },
+  {
+    id: "m2",
+    author: "Marc B.",
+    initials: "MB",
+    time: "22:03",
+    text: "I'll be there from 23:00, find me by the modular wall.",
+  },
+  {
+    id: "m3",
+    author: "Concierge",
+    initials: "CL",
+    time: "22:05",
+    text: "Reminder: dress code is dark elegant tonight. Coat check opens at 21:30.",
+    admin: true,
+  },
+  {
+    id: "m4",
+    author: "Hana S.",
+    initials: "HS",
+    time: "22:09",
+    text: "Loved the listening session last week — when is Vol. 13? 🙏",
+  },
+  {
+    id: "m5",
+    author: "You",
+    initials: "YO",
+    time: "22:11",
+    text: "On my way. Save me a seat by the bar.",
+    me: true,
+  },
 ];
 
 export const stats = {

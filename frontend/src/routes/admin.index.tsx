@@ -16,10 +16,16 @@ function Dashboard() {
         title="Tonight at the club"
         action={
           <div className="flex gap-2">
-            <Link to="/admin/invite-codes" className="inline-flex items-center gap-2 rounded-full border border-hairline px-4 py-2 text-xs font-medium hover:border-neon-cyan">
+            <Link
+              to="/admin/invite-codes"
+              className="inline-flex items-center gap-2 rounded-full border border-hairline px-4 py-2 text-xs font-medium hover:border-neon-cyan"
+            >
               <KeyRound className="h-3.5 w-3.5" /> Generate codes
             </Link>
-            <Link to="/admin/events/new" className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-neon-cyan to-neon-magenta px-4 py-2 text-xs font-semibold uppercase tracking-wider text-background neon-glow">
+            <Link
+              to="/admin/events/new"
+              className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-neon-cyan to-neon-magenta px-4 py-2 text-xs font-semibold uppercase tracking-wider text-background neon-glow"
+            >
               <Plus className="h-3.5 w-3.5" /> Create event
             </Link>
           </div>
@@ -27,9 +33,25 @@ function Dashboard() {
       />
 
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-        <StatCard icon={CalendarDays} label="Total events" value={String(stats.totalEvents)} delta="+3" />
-        <StatCard icon={TrendingUp} label="Active events" value={String(stats.activeEvents)} delta="this week" />
-        <StatCard icon={Ticket} label="Tickets sold" value={stats.ticketsSold.toLocaleString()} delta="+218 / 30d" highlight />
+        <StatCard
+          icon={CalendarDays}
+          label="Total events"
+          value={String(stats.totalEvents)}
+          delta="+3"
+        />
+        <StatCard
+          icon={TrendingUp}
+          label="Active events"
+          value={String(stats.activeEvents)}
+          delta="this week"
+        />
+        <StatCard
+          icon={Ticket}
+          label="Tickets sold"
+          value={stats.ticketsSold.toLocaleString()}
+          delta="+218 / 30d"
+          highlight
+        />
         <StatCard icon={Users2} label="Members" value={String(stats.members)} delta="+12 / 30d" />
       </div>
 
@@ -37,7 +59,9 @@ function Dashboard() {
         <div className="lg:col-span-2 rounded-3xl border border-hairline bg-card p-6">
           <div className="mb-5 flex items-center justify-between">
             <h2 className="font-display text-lg font-bold">Revenue · last 12 weeks</h2>
-            <span className="font-display text-2xl font-bold text-neon-cyan">€{stats.revenue.toLocaleString()}</span>
+            <span className="font-display text-2xl font-bold text-neon-cyan">
+              €{stats.revenue.toLocaleString()}
+            </span>
           </div>
           <Sparkline />
         </div>
@@ -53,7 +77,8 @@ function Dashboard() {
             ].map(([label, pct, grad]) => (
               <div key={label as string}>
                 <div className="mb-1 flex justify-between text-xs text-muted-foreground">
-                  <span>{label as string}</span><span>{pct}%</span>
+                  <span>{label as string}</span>
+                  <span>{pct}%</span>
                 </div>
                 <div className="h-2 overflow-hidden rounded-full bg-surface-2">
                   <div className={`h-full bg-gradient-to-r ${grad}`} style={{ width: `${pct}%` }} />
@@ -67,25 +92,42 @@ function Dashboard() {
       <div className="mt-8 rounded-3xl border border-hairline bg-card">
         <div className="flex items-center justify-between border-b border-hairline p-6">
           <h2 className="font-display text-lg font-bold">Upcoming events</h2>
-          <Link to="/admin/events" className="text-xs text-neon-cyan hover:underline">Manage all →</Link>
+          <Link to="/admin/events" className="text-xs text-neon-cyan hover:underline">
+            Manage all →
+          </Link>
         </div>
         <div className="divide-y divide-hairline">
           {events.slice(0, 5).map((e) => {
             const d = new Date(e.date);
-            const filled = Math.round((e.sold / e.capacity) * 100);
+            const filled = Math.round(((e.sold ?? 0) / e.capacity) * 100);
             return (
-              <div key={e.id} className="grid grid-cols-[40px_1fr_auto_120px] items-center gap-4 px-6 py-4 text-sm">
-                <div className="grid h-10 w-10 place-items-center rounded-lg text-lg" style={{ backgroundImage: e.posterGradient }}>{e.emoji}</div>
+              <div
+                key={e.id}
+                className="grid grid-cols-[40px_1fr_auto_120px] items-center gap-4 px-6 py-4 text-sm"
+              >
+                <div
+                  className="grid h-10 w-10 place-items-center rounded-lg text-lg"
+                  style={{ backgroundImage: e.posterGradient }}
+                >
+                  {e.emoji}
+                </div>
                 <div className="min-w-0">
                   <div className="truncate font-medium">{e.title}</div>
-                  <div className="text-xs text-muted-foreground">{d.toLocaleDateString()} · {e.location}</div>
+                  <div className="text-xs text-muted-foreground">
+                    {d.toLocaleDateString()} · {e.location}
+                  </div>
                 </div>
                 <div className="text-right">
                   <div className="text-xs text-muted-foreground">Sold</div>
-                  <div className="font-medium">{e.sold}/{e.capacity}</div>
+                  <div className="font-medium">
+                    {e.sold}/{e.capacity}
+                  </div>
                 </div>
                 <div className="h-1.5 overflow-hidden rounded-full bg-surface-2">
-                  <div className="h-full bg-gradient-to-r from-neon-cyan to-neon-magenta" style={{ width: `${filled}%` }} />
+                  <div
+                    className="h-full bg-gradient-to-r from-neon-cyan to-neon-magenta"
+                    style={{ width: `${filled}%` }}
+                  />
                 </div>
               </div>
             );
@@ -96,15 +138,35 @@ function Dashboard() {
   );
 }
 
-function StatCard({ icon: Icon, label, value, delta, highlight }: { icon: typeof CalendarDays; label: string; value: string; delta: string; highlight?: boolean }) {
+function StatCard({
+  icon: Icon,
+  label,
+  value,
+  delta,
+  highlight,
+}: {
+  icon: typeof CalendarDays;
+  label: string;
+  value: string;
+  delta: string;
+  highlight?: boolean;
+}) {
   return (
-    <div className={`rounded-3xl border p-5 ${highlight ? "neon-border neon-glow" : "border-hairline bg-card"}`}>
+    <div
+      className={`rounded-3xl border p-5 ${highlight ? "neon-border neon-glow" : "border-hairline bg-card"}`}
+    >
       <div className="mb-4 flex items-center justify-between">
-        <div className="grid h-9 w-9 place-items-center rounded-xl bg-surface-2"><Icon className="h-4 w-4 text-neon-cyan" /></div>
-        <span className="text-[10px] uppercase tracking-[0.18em] text-muted-foreground">{delta}</span>
+        <div className="grid h-9 w-9 place-items-center rounded-xl bg-surface-2">
+          <Icon className="h-4 w-4 text-neon-cyan" />
+        </div>
+        <span className="text-[10px] uppercase tracking-[0.18em] text-muted-foreground">
+          {delta}
+        </span>
       </div>
       <div className="font-display text-3xl font-bold">{value}</div>
-      <div className="mt-1 text-[10px] uppercase tracking-[0.18em] text-muted-foreground">{label}</div>
+      <div className="mt-1 text-[10px] uppercase tracking-[0.18em] text-muted-foreground">
+        {label}
+      </div>
     </div>
   );
 }
@@ -112,9 +174,12 @@ function StatCard({ icon: Icon, label, value, delta, highlight }: { icon: typeof
 function Sparkline() {
   const points = [12, 18, 14, 22, 28, 24, 32, 30, 38, 44, 36, 52];
   const max = Math.max(...points);
-  const w = 600, h = 160;
+  const w = 600,
+    h = 160;
   const step = w / (points.length - 1);
-  const path = points.map((p, i) => `${i === 0 ? "M" : "L"} ${i * step} ${h - (p / max) * (h - 10) - 5}`).join(" ");
+  const path = points
+    .map((p, i) => `${i === 0 ? "M" : "L"} ${i * step} ${h - (p / max) * (h - 10) - 5}`)
+    .join(" ");
   const area = `${path} L ${w} ${h} L 0 ${h} Z`;
   return (
     <svg viewBox={`0 0 ${w} ${h}`} className="h-40 w-full">
@@ -129,9 +194,22 @@ function Sparkline() {
         </linearGradient>
       </defs>
       <path d={area} fill="url(#ga)" />
-      <path d={path} fill="none" stroke="url(#g)" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+      <path
+        d={path}
+        fill="none"
+        stroke="url(#g)"
+        strokeWidth="2.5"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
       {points.map((p, i) => (
-        <circle key={i} cx={i * step} cy={h - (p / max) * (h - 10) - 5} r="3" fill="oklch(0.84 0.18 195)" />
+        <circle
+          key={i}
+          cx={i * step}
+          cy={h - (p / max) * (h - 10) - 5}
+          r="3"
+          fill="oklch(0.84 0.18 195)"
+        />
       ))}
     </svg>
   );
