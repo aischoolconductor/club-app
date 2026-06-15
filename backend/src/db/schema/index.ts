@@ -25,9 +25,9 @@ export const orderStatusEnum = pgEnum("order_status", [
   "refunded",
 ]);
 export const ticketStatusEnum = pgEnum("ticket_status", [
-  "valid",
+  "active",
   "used",
-  "cancelled",
+  "refunded",
 ]);
 export const blogPostStatusEnum = pgEnum("blog_post_status", [
   "draft",
@@ -156,6 +156,7 @@ export const events = pgTable(
     venue: varchar("venue", { length: 255 }),
     address: text("address"),
     capacity: integer("capacity"),
+    sold: integer("sold").notNull().default(0),
     poster_url: varchar("poster_url", { length: 512 }),
     poster_gradient: varchar("poster_gradient", { length: 512 }),
     gallery_urls: jsonb("gallery_urls").$type<string[]>().default([]),
@@ -244,17 +245,35 @@ export const tickets = pgTable(
   "tickets",
   {
     id: uuid("id").primaryKey().defaultRandom(),
-    order_item_id: uuid("order_item_id")
+    user_id: uuid("user_id")
       .notNull()
-      .references(() => orderItems.id, { onDelete: "cascade" }),
+      .references(() => users.id),
+    event_id: uuid("event_id")
+      .notNull()
+      .references(() => events.id),
+    ticket_type_id: uuid("ticket_type_id").references(() => ticketTypes.id),
+    order_item_id: uuid("order_item_id").references(() => orderItems.id, {
+      onDelete: "cascade",
+    }),
     qr_code: text("qr_code").notNull().unique(),
-    status: ticketStatusEnum("status").notNull().default("valid"),
+    status: ticketStatusEnum("status").notNull().default("active"),
+    stripe_session_id: text("stripe_session_id"),
+    stripe_payment_intent_id: text("stripe_payment_intent_id"),
+    purchased_at: timestamp("purchased_at", { withTimezone: true }),
     checked_in_at: timestamp("checked_in_at", { withTimezone: true }),
+    refunded_at: timestamp("refunded_at", { withTimezone: true }),
     created_at: timestamp("created_at", { withTimezone: true })
       .notNull()
       .defaultNow(),
+    updated_at: timestamp("updated_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
   },
-  (t) => [uniqueIndex("qr_code_idx").on(t.qr_code)],
+  (t) => [
+    uniqueIndex("qr_code_idx").on(t.qr_code),
+    index("ticket_user_idx").on(t.user_id),
+    index("ticket_event_idx").on(t.event_id),
+  ],
 );
 
 // ─── Check-ins & Loyalty ─────────────────────────────────────────────────────
@@ -534,6 +553,7 @@ export const usersRelations = relations(users, ({ many, one }) => ({
   loyaltyPoints: many(loyaltyPoints),
   rewardRedemptions: many(rewardRedemptions),
   orders: many(orders),
+  tickets: many(tickets),
   blogPosts: many(blogPosts),
   createdEvents: many(events, { relationName: "event_creator" }),
   inviteCodes: many(inviteCodes, { relationName: "invite_creator" }),
@@ -549,6 +569,7 @@ export const usersRelations = relations(users, ({ many, one }) => ({
 
 export const eventsRelations = relations(events, ({ many, one }) => ({
   ticketTypes: many(ticketTypes),
+  tickets: many(tickets),
   checkIns: many(checkIns),
   ratings: many(eventRatings),
   creator: one(users, {
@@ -583,6 +604,12 @@ export const orderItemsRelations = relations(orderItems, ({ one, many }) => ({
 }));
 
 export const ticketsRelations = relations(tickets, ({ one }) => ({
+  user: one(users, { fields: [tickets.user_id], references: [users.id] }),
+  event: one(events, { fields: [tickets.event_id], references: [events.id] }),
+  ticketType: one(ticketTypes, {
+    fields: [tickets.ticket_type_id],
+    references: [ticketTypes.id],
+  }),
   orderItem: one(orderItems, {
     fields: [tickets.order_item_id],
     references: [orderItems.id],

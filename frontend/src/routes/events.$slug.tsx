@@ -37,6 +37,7 @@ type ApiEvent = {
   address: string | null;
   category: string | null;
   capacity: number | null;
+  sold: number | null;
   status: string;
   poster_gradient: string | null;
   poster_url: string | null;
@@ -67,6 +68,7 @@ function mapApiEvent(api: ApiEvent): ClubEvent {
     endDate: api.end_date ?? undefined,
     location: api.venue ?? "TBA",
     capacity: api.capacity ?? 0,
+    sold: api.sold ?? undefined,
     category: (api.category as EventCategory) ?? "Music",
     status: (api.status as ClubEvent["status"]) ?? "published",
     posterGradient: api.poster_gradient ?? "linear-gradient(135deg, #ff2bd6, #7a00ff, #00e7ff)",
@@ -79,8 +81,11 @@ function mapApiEvent(api: ApiEvent): ClubEvent {
 function EventDetail() {
   const { slug } = Route.useParams();
   const [event, setEvent] = useState<ClubEvent | null>(null);
+  const [apiEventId, setApiEventId] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [buying, setBuying] = useState(false);
+  const [buyError, setBuyError] = useState<string | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -94,7 +99,9 @@ function EventDetail() {
         if (!result) {
           setEvent(null);
         } else {
-          setEvent(mapApiEvent(result as unknown as ApiEvent));
+          const mapped = mapApiEvent(result as unknown as ApiEvent);
+          setEvent(mapped);
+          setApiEventId(result.id);
         }
       })
       .catch((err: unknown) => {
@@ -109,6 +116,30 @@ function EventDetail() {
       cancelled = true;
     };
   }, [slug]);
+
+  const handleBuy = async () => {
+    if (!apiEventId) return;
+    const token = localStorage.getItem("auth_token");
+    if (!token) {
+      setBuyError("sign-in");
+      return;
+    }
+    setBuying(true);
+    setBuyError(null);
+    try {
+      const result = await trpc.tickets.createCheckoutSession.mutate({
+        eventId: apiEventId,
+        quantity: 1,
+      });
+      if (result.sessionUrl) {
+        window.location.href = result.sessionUrl;
+      }
+    } catch (err: unknown) {
+      setBuyError(err instanceof Error ? err.message : "Checkout failed");
+    } finally {
+      setBuying(false);
+    }
+  };
 
   // Loading state
   if (loading) {
@@ -193,6 +224,9 @@ function EventDetail() {
   const time = d.toLocaleString("en", { hour: "2-digit", minute: "2-digit", hour12: false });
   const hasCapacity = event.capacity > 0;
   const hasTicketTypes = event.ticketTypes && event.ticketTypes.length > 0;
+  const soldOut = hasTicketTypes
+    ? event.ticketTypes!.every((t) => t.sold >= t.capacity)
+    : event.capacity > 0 && (event.sold ?? 0) >= event.capacity;
 
   return (
     <div className="min-h-screen pb-32 md:pb-0">
@@ -341,19 +375,43 @@ function EventDetail() {
               </div>
             )}
 
-            <div className="relative mt-6 group">
-              <button
-                disabled
-                className="w-full rounded-full bg-gradient-to-r from-neon-cyan to-neon-magenta py-3.5 text-sm font-semibold uppercase tracking-wider text-background neon-glow opacity-50 cursor-not-allowed"
-              >
-                <span className="inline-flex items-center gap-2">
+            <div className="relative mt-6">
+              {/* Buy error */}
+              {buyError && buyError !== "sign-in" && (
+                <p className="mb-2 text-center text-xs text-destructive">{buyError}</p>
+              )}
+
+              {/* Sold out */}
+              {soldOut ? (
+                <button
+                  disabled
+                  className="w-full rounded-full border border-hairline py-3.5 text-sm font-semibold uppercase tracking-wider text-muted-foreground opacity-50 cursor-not-allowed"
+                >
+                  <span className="inline-flex items-center gap-2">
+                    <Ticket className="h-4 w-4" />
+                    Sold out
+                  </span>
+                </button>
+              ) : buyError === "sign-in" ? (
+                <Link
+                  to="/auth/login"
+                  className="flex w-full items-center justify-center gap-2 rounded-full bg-gradient-to-r from-neon-cyan to-neon-magenta py-3.5 text-sm font-semibold uppercase tracking-wider text-background neon-glow"
+                >
                   <Ticket className="h-4 w-4" />
-                  Buy ticket
-                </span>
-              </button>
-              <div className="absolute -top-10 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-lg bg-foreground px-3 py-1.5 text-xs text-background opacity-0 transition group-hover:opacity-100 pointer-events-none">
-                Tickets coming soon
-              </div>
+                  Sign in to buy
+                </Link>
+              ) : (
+                <button
+                  onClick={handleBuy}
+                  disabled={buying}
+                  className="w-full rounded-full bg-gradient-to-r from-neon-cyan to-neon-magenta py-3.5 text-sm font-semibold uppercase tracking-wider text-background neon-glow disabled:opacity-60"
+                >
+                  <span className="inline-flex items-center gap-2">
+                    <Ticket className="h-4 w-4" />
+                    {buying ? "Redirecting…" : "Buy ticket"}
+                  </span>
+                </button>
+              )}
             </div>
 
             <Link
@@ -372,13 +430,35 @@ function EventDetail() {
 
       {/* Sticky mobile CTA */}
       <div className="fixed inset-x-0 bottom-16 z-30 border-t border-hairline glass p-3 md:hidden">
-        <button
-          disabled
-          className="flex w-full items-center justify-between rounded-full bg-gradient-to-r from-neon-cyan to-neon-magenta px-5 py-3.5 text-sm font-semibold uppercase tracking-wider text-background opacity-50 cursor-not-allowed"
-        >
-          <span>Tickets coming soon</span>
-          <Ticket className="h-4 w-4" />
-        </button>
+        {buyError && buyError !== "sign-in" && (
+          <p className="mb-2 text-center text-xs text-destructive">{buyError}</p>
+        )}
+        {soldOut ? (
+          <button
+            disabled
+            className="flex w-full items-center justify-between rounded-full border border-hairline px-5 py-3.5 text-sm font-semibold uppercase tracking-wider text-muted-foreground opacity-50"
+          >
+            <span>Sold out</span>
+            <Ticket className="h-4 w-4" />
+          </button>
+        ) : buyError === "sign-in" ? (
+          <Link
+            to="/auth/login"
+            className="flex w-full items-center justify-between rounded-full bg-gradient-to-r from-neon-cyan to-neon-magenta px-5 py-3.5 text-sm font-semibold uppercase tracking-wider text-background"
+          >
+            <span>Sign in to buy</span>
+            <Ticket className="h-4 w-4" />
+          </Link>
+        ) : (
+          <button
+            onClick={handleBuy}
+            disabled={buying}
+            className="flex w-full items-center justify-between rounded-full bg-gradient-to-r from-neon-cyan to-neon-magenta px-5 py-3.5 text-sm font-semibold uppercase tracking-wider text-background disabled:opacity-60"
+          >
+            <span>{buying ? "Redirecting…" : "Buy ticket"}</span>
+            <Ticket className="h-4 w-4" />
+          </button>
+        )}
       </div>
 
       <ClubFooter />
