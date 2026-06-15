@@ -99,7 +99,7 @@ function TicketsPage() {
                 key={i}
                 className="grid grid-cols-[120px_1fr_auto] items-stretch overflow-hidden rounded-3xl border border-hairline bg-card"
               >
-                <Skeleton className="h-full min-h-[88px] rounded-none" />
+                <Skeleton className="h-full min-h-22 rounded-none" />
                 <div className="space-y-3 p-5">
                   <Skeleton className="h-4 w-20" />
                   <Skeleton className="h-5 w-48" />
@@ -114,9 +114,8 @@ function TicketsPage() {
         )}
 
         {/* Ticket list */}
-        {!loading && !error && tickets.length > 0 && (
-          <div className="mt-8 space-y-4">
-            {tickets.map((t) => {
+        {!loading && !error && tickets.length !== 0
+          ? tickets.map((t) => {
               const e = t.event;
               const d = e ? new Date(e.date) : null;
               return (
@@ -159,9 +158,8 @@ function TicketsPage() {
                   </div>
                 </Link>
               );
-            })}
-          </div>
-        )}
+            })
+          : null}
 
         {/* Empty state */}
         {!loading && !error && tickets.length === 0 && (
@@ -175,7 +173,7 @@ function TicketsPage() {
             </p>
             <Link
               to="/"
-              className="mt-5 inline-block rounded-full bg-gradient-to-r from-neon-cyan to-neon-magenta px-5 py-2.5 text-xs font-semibold uppercase tracking-wider text-background"
+              className="mt-5 inline-block rounded-full bg-linear-to-r from-neon-cyan to-neon-magenta px-5 py-2.5 text-xs font-semibold uppercase tracking-wider text-background"
             >
               Browse events
             </Link>

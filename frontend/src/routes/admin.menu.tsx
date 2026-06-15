@@ -111,7 +111,7 @@ function AdminMenu() {
         action={
           <button
             onClick={() => setAdding(adding ? null : (sections[0]?.category ?? "Specials"))}
-            className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-neon-cyan to-neon-magenta px-4 py-2 text-xs font-semibold uppercase tracking-wider text-background"
+            className="inline-flex items-center gap-2 rounded-full bg-linear-to-r from-neon-cyan to-neon-magenta px-4 py-2 text-xs font-semibold uppercase tracking-wider text-background"
           >
             <Plus className="h-3.5 w-3.5" /> Add item
           </button>
@@ -253,7 +253,7 @@ function AdminMenu() {
                       <button
                         onClick={() => addItem(sec.category)}
                         disabled={saving}
-                        className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-neon-cyan to-neon-magenta px-4 py-2 text-xs font-semibold uppercase tracking-wider text-background"
+                        className="inline-flex items-center gap-2 rounded-full bg-linear-to-r from-neon-cyan to-neon-magenta px-4 py-2 text-xs font-semibold uppercase tracking-wider text-background"
                       >
                         {saving ? (
                           <Loader2 className="h-3.5 w-3.5 animate-spin" />

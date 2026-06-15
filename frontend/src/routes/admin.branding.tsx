@@ -164,7 +164,7 @@ function Branding() {
           <button
             onClick={handleSave}
             disabled={saving}
-            className="mt-4 w-full rounded-full bg-gradient-to-r from-neon-cyan to-neon-magenta py-3 text-xs font-semibold uppercase tracking-wider text-background neon-glow disabled:opacity-50"
+            className="mt-4 w-full rounded-full bg-linear-to-r from-neon-cyan to-neon-magenta py-3 text-xs font-semibold uppercase tracking-wider text-background neon-glow disabled:opacity-50"
           >
             {saving ? (
               <span className="inline-flex items-center gap-2">

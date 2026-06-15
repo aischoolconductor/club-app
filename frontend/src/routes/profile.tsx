@@ -91,7 +91,7 @@ function ProfilePage() {
         {/* Profile card */}
         <div className="rounded-3xl border border-hairline bg-card p-6 neon-glow">
           <div className="flex items-center gap-4">
-            <div className="grid h-20 w-20 place-items-center rounded-2xl bg-gradient-to-br from-neon-cyan to-neon-magenta font-display text-3xl font-bold text-background">
+            <div className="grid h-20 w-20 place-items-center rounded-2xl bg-linear-to-br from-neon-cyan to-neon-magenta font-display text-3xl font-bold text-background">
               IV
             </div>
             <div className="min-w-0 flex-1">
@@ -285,7 +285,7 @@ function ProposeEventModal() {
             </div>
             <button
               onClick={() => setOpen(true)}
-              className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-neon-cyan to-neon-magenta px-5 py-2.5 text-xs font-semibold uppercase tracking-wider text-background neon-glow"
+              className="inline-flex items-center gap-2 rounded-full bg-linear-to-r from-neon-cyan to-neon-magenta px-5 py-2.5 text-xs font-semibold uppercase tracking-wider text-background neon-glow"
             >
               <Lightbulb className="h-3.5 w-3.5" /> Propose
             </button>
@@ -375,7 +375,7 @@ function ProposeEventModal() {
             <button
               onClick={handleSubmit}
               disabled={!title.trim() || !description.trim() || submitting}
-              className="w-full rounded-full bg-gradient-to-r from-neon-cyan to-neon-magenta py-3 text-sm font-semibold uppercase tracking-wider text-background neon-glow disabled:opacity-40"
+              className="w-full rounded-full bg-linear-to-r from-neon-cyan to-neon-magenta py-3 text-sm font-semibold uppercase tracking-wider text-background neon-glow disabled:opacity-40"
             >
               {submitting ? (
                 <span className="inline-flex items-center gap-2">

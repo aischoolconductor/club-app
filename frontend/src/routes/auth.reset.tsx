@@ -28,6 +28,7 @@ function ResetPage() {
     setLoading(true);
     try {
       // will be added in backend Phase 2
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
       await (trpc.auth as any).requestPasswordReset.mutate({ email });
       setSent(true);
     } catch (err) {
@@ -44,6 +45,7 @@ function ResetPage() {
     setLoading(true);
     try {
       // will be added in backend Phase 2
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
       await (trpc.auth as any).resetPassword.mutate({
         token: tokenParam,
         new_password: newPassword,
@@ -66,7 +68,7 @@ function ResetPage() {
           <ArrowLeft className="h-3 w-3" /> Sign in
         </Link>
         <div className="rounded-3xl border border-hairline bg-card p-8 neon-glow">
-          <div className="grid h-12 w-12 place-items-center rounded-2xl bg-gradient-to-br from-neon-cyan to-neon-magenta">
+          <div className="grid h-12 w-12 place-items-center rounded-2xl bg-linear-to-br from-neon-cyan to-neon-magenta">
             <Sparkles className="h-5 w-5 text-background" />
           </div>
           <h1 className="mt-5 font-display text-3xl font-bold tracking-tight">Reset password.</h1>
@@ -87,7 +89,7 @@ function ResetPage() {
               <button
                 type="submit"
                 disabled={loading || newPassword.length < 8}
-                className="w-full rounded-full bg-gradient-to-r from-neon-cyan to-neon-magenta py-3 text-sm font-semibold uppercase tracking-wider text-background neon-glow disabled:opacity-60"
+                className="w-full rounded-full bg-linear-to-r from-neon-cyan to-neon-magenta py-3 text-sm font-semibold uppercase tracking-wider text-background neon-glow disabled:opacity-60"
               >
                 {loading ? (
                   <span className="inline-flex items-center gap-2">
@@ -116,7 +118,7 @@ function ResetPage() {
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full rounded-full bg-gradient-to-r from-neon-cyan to-neon-magenta py-3 text-sm font-semibold uppercase tracking-wider text-background neon-glow disabled:opacity-60"
+                className="w-full rounded-full bg-linear-to-r from-neon-cyan to-neon-magenta py-3 text-sm font-semibold uppercase tracking-wider text-background neon-glow disabled:opacity-60"
               >
                 {loading ? (
                   <span className="inline-flex items-center gap-2">

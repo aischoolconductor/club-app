@@ -51,9 +51,7 @@ function AdminProposalsPage() {
     setReviewing(proposalId);
     try {
       await trpc.proposals.reviewProposal.mutate({ proposalId, status });
-      setProposals((prev) =>
-        prev.map((p) => (p.id === proposalId ? { ...p, status } : p)),
-      );
+      setProposals((prev) => prev.map((p) => (p.id === proposalId ? { ...p, status } : p)));
     } catch (err: unknown) {
       // silently fail; state unchanged
     } finally {
@@ -150,7 +148,8 @@ function AdminProposalsPage() {
                 )}
                 {p.expected_attendees && <span>~{p.expected_attendees} guests</span>}
                 <span>
-                  Submitted {new Date(p.created_at).toLocaleDateString("en", {
+                  Submitted{" "}
+                  {new Date(p.created_at).toLocaleDateString("en", {
                     year: "numeric",
                     month: "short",
                     day: "numeric",
@@ -170,7 +169,7 @@ function AdminProposalsPage() {
                   <button
                     onClick={() => handleReview(p.id, "approved")}
                     disabled={reviewing === p.id}
-                    className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-neon-lime to-neon-cyan px-4 py-2 text-xs font-semibold uppercase tracking-wider text-background disabled:opacity-50"
+                    className="inline-flex items-center gap-1.5 rounded-full bg-linear-to-r from-neon-lime to-neon-cyan px-4 py-2 text-xs font-semibold uppercase tracking-wider text-background disabled:opacity-50"
                   >
                     {reviewing === p.id ? (
                       <Loader2 className="h-3.5 w-3.5 animate-spin" />

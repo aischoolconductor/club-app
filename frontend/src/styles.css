@@ -1,4 +1,4 @@
-@import "tailwindcss" source(none);
+@import "tailwindcss";
 @source "../src";
 @import "tw-animate-css";
 
@@ -114,7 +114,11 @@
     min-height: 100vh;
   }
 
-  h1, h2, h3, h4, h5 {
+  h1,
+  h2,
+  h3,
+  h4,
+  h5 {
     font-family: var(--font-display);
     letter-spacing: -0.02em;
   }
@@ -126,7 +130,12 @@
 }
 
 @utility neon-text {
-  background: linear-gradient(120deg, var(--neon-cyan), var(--neon-magenta) 60%, var(--neon-violet));
+  background: linear-gradient(
+    120deg,
+    var(--neon-cyan),
+    var(--neon-magenta) 60%,
+    var(--neon-violet)
+  );
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -178,8 +187,13 @@
 }
 
 @keyframes pulse-neon {
-  0%, 100% { box-shadow: 0 0 0 0 oklch(0.84 0.18 195 / 0.5); }
-  50% { box-shadow: 0 0 0 12px oklch(0.84 0.18 195 / 0); }
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 oklch(0.84 0.18 195 / 0.5);
+  }
+  50% {
+    box-shadow: 0 0 0 12px oklch(0.84 0.18 195 / 0);
+  }
 }
 
 @utility pulse-dot {

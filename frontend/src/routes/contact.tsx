@@ -101,7 +101,7 @@ function ContactPage() {
               <button
                 type="submit"
                 disabled={sending}
-                className="mt-2 inline-flex items-center justify-center gap-2 rounded-full bg-gradient-to-r from-neon-cyan to-neon-magenta px-5 py-3 text-sm font-semibold uppercase tracking-wider text-background neon-glow disabled:opacity-60"
+                className="mt-2 inline-flex items-center justify-center gap-2 rounded-full bg-linear-to-r from-neon-cyan to-neon-magenta px-5 py-3 text-sm font-semibold uppercase tracking-wider text-background neon-glow disabled:opacity-60"
               >
                 {sending ? (
                   <>

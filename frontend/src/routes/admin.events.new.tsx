@@ -207,7 +207,7 @@ export function EventForm({
                 onClick={() => set("category", c === form.category ? "" : c)}
                 className={`rounded-full border px-3 py-1.5 text-xs ${
                   form.category === c
-                    ? "border-transparent bg-gradient-to-r from-neon-cyan to-neon-magenta text-background"
+                    ? "border-transparent bg-linear-to-r from-neon-cyan to-neon-magenta text-background"
                     : "border-hairline text-muted-foreground"
                 }`}
               >
@@ -256,7 +256,7 @@ export function EventForm({
             <button
               onClick={() => onPublish(form)}
               disabled={!canSave || saving}
-              className="w-full rounded-full bg-gradient-to-r from-neon-cyan to-neon-magenta py-3 text-xs font-semibold uppercase tracking-wider text-background neon-glow disabled:opacity-50"
+              className="w-full rounded-full bg-linear-to-r from-neon-cyan to-neon-magenta py-3 text-xs font-semibold uppercase tracking-wider text-background neon-glow disabled:opacity-50"
             >
               {saving ? "Saving…" : "Publish"}
             </button>

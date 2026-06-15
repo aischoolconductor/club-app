@@ -149,7 +149,7 @@ function ChatPage() {
             </p>
             <Link
               to="/auth/login"
-              className="mt-6 inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-neon-cyan to-neon-magenta px-6 py-3 text-sm font-semibold uppercase tracking-wider text-background neon-glow"
+              className="mt-6 inline-flex items-center gap-2 rounded-full bg-linear-to-r from-neon-cyan to-neon-magenta px-6 py-3 text-sm font-semibold uppercase tracking-wider text-background neon-glow"
             >
               <LogIn className="h-4 w-4" /> Sign in
             </Link>
@@ -237,7 +237,7 @@ function ChatPage() {
             <button
               onClick={handleSend}
               disabled={!text.trim() || sending}
-              className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-gradient-to-br from-neon-cyan to-neon-magenta text-background disabled:opacity-40"
+              className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-linear-to-br from-neon-cyan to-neon-magenta text-background disabled:opacity-40"
             >
               {sending ? (
                 <Loader2 className="h-4 w-4 animate-spin" />

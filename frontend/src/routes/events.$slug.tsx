@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { ClubHeader, MobileTabBar, ClubFooter } from "@/components/app/club-chrome";
 import { EventPoster } from "@/components/app/event-card";
 import type { ClubEvent, EventCategory } from "@/lib/mock-data";
@@ -147,7 +147,7 @@ function EventDetail() {
     return (
       <div className="min-h-screen pb-32 md:pb-0">
         <ClubHeader />
-        <Skeleton className="h-[60vh] min-h-[420px] w-full rounded-none" />
+        <Skeleton className="h-[60vh] min-h-105 w-full rounded-none" />
         <div className="mx-auto max-w-7xl px-5 pt-10">
           <div className="grid gap-10 md:grid-cols-[1fr_360px]">
             <div className="space-y-6">
@@ -233,9 +233,9 @@ function EventDetail() {
     <div className="min-h-screen pb-32 md:pb-0">
       <ClubHeader />
 
-      <div className="relative h-[60vh] min-h-[420px] w-full overflow-hidden">
+      <div className="relative h-[60vh] min-h-105 w-full overflow-hidden">
         <EventPoster event={event} className="h-full w-full rounded-none" />
-        <div className="absolute inset-0 bg-gradient-to-b from-background/30 via-background/60 to-background" />
+        <div className="absolute inset-0 bg-linear-to-b from-background/30 via-background/60 to-background" />
         <div className="absolute inset-x-0 bottom-0">
           <div className="mx-auto flex max-w-7xl items-end justify-between gap-4 px-5 pb-8">
             <div>
@@ -351,7 +351,7 @@ function EventDetail() {
                 </div>
                 <div className="h-1.5 overflow-hidden rounded-full bg-surface-2">
                   <div
-                    className="h-full bg-gradient-to-r from-neon-cyan to-neon-magenta opacity-30"
+                    className="h-full bg-linear-to-r from-neon-cyan to-neon-magenta opacity-30"
                     style={{ width: "100%" }}
                   />
                 </div>
@@ -398,7 +398,7 @@ function EventDetail() {
               ) : buyError === "sign-in" ? (
                 <Link
                   to="/auth/login"
-                  className="flex w-full items-center justify-center gap-2 rounded-full bg-gradient-to-r from-neon-cyan to-neon-magenta py-3.5 text-sm font-semibold uppercase tracking-wider text-background neon-glow"
+                  className="flex w-full items-center justify-center gap-2 rounded-full bg-linear-to-r from-neon-cyan to-neon-magenta py-3.5 text-sm font-semibold uppercase tracking-wider text-background neon-glow"
                 >
                   <Ticket className="h-4 w-4" />
                   Sign in to buy
@@ -407,7 +407,7 @@ function EventDetail() {
                 <button
                   onClick={handleBuy}
                   disabled={buying}
-                  className="w-full rounded-full bg-gradient-to-r from-neon-cyan to-neon-magenta py-3.5 text-sm font-semibold uppercase tracking-wider text-background neon-glow disabled:opacity-60"
+                  className="w-full rounded-full bg-linear-to-r from-neon-cyan to-neon-magenta py-3.5 text-sm font-semibold uppercase tracking-wider text-background neon-glow disabled:opacity-60"
                 >
                   <span className="inline-flex items-center gap-2">
                     <Ticket className="h-4 w-4" />
@@ -447,7 +447,7 @@ function EventDetail() {
         ) : buyError === "sign-in" ? (
           <Link
             to="/auth/login"
-            className="flex w-full items-center justify-between rounded-full bg-gradient-to-r from-neon-cyan to-neon-magenta px-5 py-3.5 text-sm font-semibold uppercase tracking-wider text-background"
+            className="flex w-full items-center justify-between rounded-full bg-linear-to-r from-neon-cyan to-neon-magenta px-5 py-3.5 text-sm font-semibold uppercase tracking-wider text-background"
           >
             <span>Sign in to buy</span>
             <Ticket className="h-4 w-4" />
@@ -456,7 +456,7 @@ function EventDetail() {
           <button
             onClick={handleBuy}
             disabled={buying}
-            className="flex w-full items-center justify-between rounded-full bg-gradient-to-r from-neon-cyan to-neon-magenta px-5 py-3.5 text-sm font-semibold uppercase tracking-wider text-background disabled:opacity-60"
+            className="flex w-full items-center justify-between rounded-full bg-linear-to-r from-neon-cyan to-neon-magenta px-5 py-3.5 text-sm font-semibold uppercase tracking-wider text-background disabled:opacity-60"
           >
             <span>{buying ? "Redirecting…" : "Buy ticket"}</span>
             <Ticket className="h-4 w-4" />
@@ -500,7 +500,7 @@ function RatingsSection({ eventId }: { eventId: string | null }) {
 
   const token = typeof window !== "undefined" ? localStorage.getItem("auth_token") : null;
 
-  const fetchRatings = () => {
+  const fetchRatings = useCallback(() => {
     if (!eventId) return;
     setLoading(true);
     trpc.ratings.getEventRatings
@@ -508,11 +508,11 @@ function RatingsSection({ eventId }: { eventId: string | null }) {
       .then((res: RatingsData) => setData(res))
       .catch(() => setData(null))
       .finally(() => setLoading(false));
-  };
+  }, [eventId]);
 
   useEffect(() => {
     fetchRatings();
-  }, [eventId]);
+  }, [fetchRatings]);
 
   const handleSubmit = async () => {
     if (!eventId || myRating < 1 || myRating > 5 || submitting) return;
@@ -674,7 +674,7 @@ function RatingsSection({ eventId }: { eventId: string | null }) {
                 <button
                   onClick={handleSubmit}
                   disabled={myRating < 1 || submitting}
-                  className="rounded-full bg-gradient-to-r from-neon-cyan to-neon-magenta px-5 py-2 text-xs font-semibold uppercase tracking-wider text-background disabled:opacity-40"
+                  className="rounded-full bg-linear-to-r from-neon-cyan to-neon-magenta px-5 py-2 text-xs font-semibold uppercase tracking-wider text-background disabled:opacity-40"
                 >
                   {submitting ? (
                     <span className="inline-flex items-center gap-1.5">

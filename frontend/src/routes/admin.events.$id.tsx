@@ -13,7 +13,7 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog";
 import { ArrowLeft } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { EventForm, type EventFormValues } from "./admin.events.new";
 
 type EventWithTickets = NonNullable<Awaited<ReturnType<typeof trpc.events.getById.query>>>;
@@ -38,7 +38,7 @@ function EditEvent() {
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [deleting, setDeleting] = useState(false);
 
-  const fetchEvent = async () => {
+  const fetchEvent = useCallback(async () => {
     setLoading(true);
     try {
       const data = await trpc.events.getById.query({ id });
@@ -49,11 +49,11 @@ function EditEvent() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [id]);
 
   useEffect(() => {
     fetchEvent();
-  }, [id]);
+  }, [fetchEvent]);
 
   const buildDefaults = (): Partial<EventFormValues> | undefined => {
     if (!event) return undefined;

@@ -13,12 +13,14 @@ export function ClubHeader() {
     <header className="sticky top-0 z-40 glass border-b border-hairline">
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-5 py-3.5">
         <Link to="/" className="flex items-center gap-2.5">
-          <div className="relative grid h-9 w-9 place-items-center rounded-xl bg-gradient-to-br from-neon-cyan to-neon-magenta neon-glow">
+          <div className="relative grid h-9 w-9 place-items-center rounded-xl bg-linear-to-br from-neon-cyan to-neon-magenta neon-glow">
             <Sparkles className="h-4 w-4 text-background" />
           </div>
           <div className="leading-tight">
             <div className="font-display text-base font-bold tracking-tight">VELVET/NOIR</div>
-            <div className="text-[10px] uppercase tracking-[0.2em] text-muted-foreground">Private Club · Est. 2024</div>
+            <div className="text-[10px] uppercase tracking-[0.2em] text-muted-foreground">
+              Private Club · Est. 2024
+            </div>
           </div>
         </Link>
 
@@ -34,10 +36,16 @@ export function ClubHeader() {
         </nav>
 
         <div className="flex items-center gap-2">
-          <Link to="/auth/login" className="hidden rounded-full border border-hairline px-4 py-2 text-xs font-medium tracking-wide text-muted-foreground transition hover:border-neon-cyan hover:text-foreground sm:inline-block">
+          <Link
+            to="/auth/login"
+            className="hidden rounded-full border border-hairline px-4 py-2 text-xs font-medium tracking-wide text-muted-foreground transition hover:border-neon-cyan hover:text-foreground sm:inline-block"
+          >
             Sign in
           </Link>
-          <Link to="/auth/register" className="rounded-full bg-gradient-to-r from-neon-cyan to-neon-magenta px-4 py-2 text-xs font-semibold uppercase tracking-wider text-background neon-glow">
+          <Link
+            to="/auth/register"
+            className="rounded-full bg-linear-to-r from-neon-cyan to-neon-magenta px-4 py-2 text-xs font-semibold uppercase tracking-wider text-background neon-glow"
+          >
             Invite code
           </Link>
         </div>
@@ -58,7 +66,7 @@ function NavLink({ to, label }: { to: string; label: string }) {
     >
       {label}
       {active && (
-        <span className="absolute inset-x-3 -bottom-0.5 h-px bg-gradient-to-r from-neon-cyan via-neon-magenta to-transparent" />
+        <span className="absolute inset-x-3 -bottom-0.5 h-px bg-linear-to-r from-neon-cyan via-neon-magenta to-transparent" />
       )}
     </Link>
   );
@@ -83,7 +91,7 @@ export function MobileTabBar() {
                 <span
                   className={`grid h-9 w-9 place-items-center rounded-full ${
                     active
-                      ? "bg-gradient-to-br from-neon-cyan to-neon-magenta text-background neon-glow"
+                      ? "bg-linear-to-br from-neon-cyan to-neon-magenta text-background neon-glow"
                       : ""
                   }`}
                 >
@@ -105,11 +113,33 @@ export function ClubFooter() {
       <div className="mx-auto grid max-w-7xl grid-cols-2 gap-8 px-5 py-10 text-sm md:grid-cols-4">
         <div>
           <div className="mb-3 font-display text-base font-bold">VELVET/NOIR</div>
-          <p className="text-xs text-muted-foreground">A private club for night people. By invitation only.</p>
+          <p className="text-xs text-muted-foreground">
+            A private club for night people. By invitation only.
+          </p>
         </div>
-        <FooterCol title="Club" links={[["Events", "/"], ["Journal", "/blog"], ["Menu", "/menu"]]} />
-        <FooterCol title="Members" links={[["Sign in", "/auth/login"], ["Apply by code", "/auth/register"], ["My tickets", "/tickets"]]} />
-        <FooterCol title="Contact" links={[["Reach the team", "/contact"], ["Admin", "/admin"]]} />
+        <FooterCol
+          title="Club"
+          links={[
+            ["Events", "/"],
+            ["Journal", "/blog"],
+            ["Menu", "/menu"],
+          ]}
+        />
+        <FooterCol
+          title="Members"
+          links={[
+            ["Sign in", "/auth/login"],
+            ["Apply by code", "/auth/register"],
+            ["My tickets", "/tickets"],
+          ]}
+        />
+        <FooterCol
+          title="Contact"
+          links={[
+            ["Reach the team", "/contact"],
+            ["Admin", "/admin"],
+          ]}
+        />
       </div>
       <div className="border-t border-hairline px-5 py-4 text-center text-[10px] uppercase tracking-[0.2em] text-muted-foreground">
         © 2026 VELVET/NOIR · Members only
@@ -121,7 +151,9 @@ export function ClubFooter() {
 function FooterCol({ title, links }: { title: string; links: [string, string][] }) {
   return (
     <div>
-      <div className="mb-3 text-[10px] uppercase tracking-[0.22em] text-muted-foreground">{title}</div>
+      <div className="mb-3 text-[10px] uppercase tracking-[0.22em] text-muted-foreground">
+        {title}
+      </div>
       <ul className="space-y-2">
         {links.map(([label, to]) => (
           <li key={to}>

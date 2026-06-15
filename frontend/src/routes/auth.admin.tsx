@@ -44,7 +44,7 @@ function AdminLogin() {
           ← Back
         </Link>
         <div className="rounded-3xl border border-hairline bg-card p-8 neon-glow">
-          <div className="grid h-12 w-12 place-items-center rounded-2xl bg-gradient-to-br from-neon-cyan to-neon-magenta">
+          <div className="grid h-12 w-12 place-items-center rounded-2xl bg-linear-to-br from-neon-cyan to-neon-magenta">
             <Sparkles className="h-5 w-5 text-background" />
           </div>
           <div className="mt-5 flex items-center gap-2 text-[10px] uppercase tracking-[0.22em] text-neon-cyan">
@@ -72,7 +72,7 @@ function AdminLogin() {
             <button
               type="submit"
               disabled={loading}
-              className="w-full rounded-full bg-gradient-to-r from-neon-cyan to-neon-magenta py-3 text-sm font-semibold uppercase tracking-wider text-background neon-glow disabled:opacity-60"
+              className="w-full rounded-full bg-linear-to-r from-neon-cyan to-neon-magenta py-3 text-sm font-semibold uppercase tracking-wider text-background neon-glow disabled:opacity-60"
             >
               {loading ? (
                 <span className="inline-flex items-center gap-2">

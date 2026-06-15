@@ -50,7 +50,7 @@ function RegisterPage() {
         </Link>
 
         <div className="rounded-3xl border border-hairline bg-card p-8 neon-glow">
-          <div className="grid h-12 w-12 place-items-center rounded-2xl bg-gradient-to-br from-neon-cyan to-neon-magenta">
+          <div className="grid h-12 w-12 place-items-center rounded-2xl bg-linear-to-br from-neon-cyan to-neon-magenta">
             <Sparkles className="h-5 w-5 text-background" />
           </div>
           <h1 className="mt-5 font-display text-3xl font-bold tracking-tight">
@@ -91,7 +91,7 @@ function RegisterPage() {
               </div>
               <button
                 disabled={!valid}
-                className="w-full rounded-full bg-gradient-to-r from-neon-cyan to-neon-magenta py-3 text-sm font-semibold uppercase tracking-wider text-background neon-glow disabled:opacity-50"
+                className="w-full rounded-full bg-linear-to-r from-neon-cyan to-neon-magenta py-3 text-sm font-semibold uppercase tracking-wider text-background neon-glow disabled:opacity-50"
               >
                 Validate code
               </button>
@@ -122,7 +122,7 @@ function RegisterPage() {
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full rounded-full bg-gradient-to-r from-neon-cyan to-neon-magenta py-3 text-sm font-semibold uppercase tracking-wider text-background neon-glow disabled:opacity-60"
+                className="w-full rounded-full bg-linear-to-r from-neon-cyan to-neon-magenta py-3 text-sm font-semibold uppercase tracking-wider text-background neon-glow disabled:opacity-60"
               >
                 {loading ? (
                   <span className="inline-flex items-center gap-2">
@@ -165,7 +165,7 @@ function Step({
           done
             ? "bg-neon-cyan text-background"
             : active
-              ? "bg-gradient-to-br from-neon-cyan to-neon-magenta text-background"
+              ? "bg-linear-to-br from-neon-cyan to-neon-magenta text-background"
               : "bg-surface-2 text-muted-foreground"
         }`}
       >

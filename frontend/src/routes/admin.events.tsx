@@ -76,7 +76,7 @@ function AdminEvents() {
         action={
           <Link
             to="/admin/events/new"
-            className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-neon-cyan to-neon-magenta px-4 py-2 text-xs font-semibold uppercase tracking-wider text-background neon-glow"
+            className="inline-flex items-center gap-2 rounded-full bg-linear-to-r from-neon-cyan to-neon-magenta px-4 py-2 text-xs font-semibold uppercase tracking-wider text-background neon-glow"
           >
             <Plus className="h-3.5 w-3.5" /> Create event
           </Link>
@@ -94,7 +94,7 @@ function AdminEvents() {
             onClick={() => setStatusFilter(s)}
             className={`rounded-full border px-3 py-1.5 text-xs ${
               statusFilter === s
-                ? "border-transparent bg-gradient-to-r from-neon-cyan to-neon-magenta text-background"
+                ? "border-transparent bg-linear-to-r from-neon-cyan to-neon-magenta text-background"
                 : "border-hairline text-muted-foreground"
             }`}
           >

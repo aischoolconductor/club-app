@@ -64,7 +64,7 @@ function MenuPage() {
               onClick={() => setActiveCat(null)}
               className={`rounded-full px-4 py-2 text-xs font-semibold uppercase tracking-wider transition ${
                 activeCat === null
-                  ? "bg-gradient-to-r from-neon-cyan to-neon-magenta text-background neon-glow"
+                  ? "bg-linear-to-r from-neon-cyan to-neon-magenta text-background neon-glow"
                   : "border border-hairline text-muted-foreground hover:text-foreground"
               }`}
             >
@@ -76,7 +76,7 @@ function MenuPage() {
                 onClick={() => setActiveCat(sec.category)}
                 className={`rounded-full px-4 py-2 text-xs font-semibold uppercase tracking-wider transition ${
                   activeCat === sec.category
-                    ? "bg-gradient-to-r from-neon-cyan to-neon-magenta text-background neon-glow"
+                    ? "bg-linear-to-r from-neon-cyan to-neon-magenta text-background neon-glow"
                     : "border border-hairline text-muted-foreground hover:text-foreground"
                 }`}
               >

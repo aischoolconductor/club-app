@@ -63,7 +63,7 @@ function Post() {
         style={{ backgroundImage: p.cover_gradient ?? defaultGradient }}
       >
         <div className="absolute inset-0 scanlines" />
-        <div className="absolute inset-0 bg-gradient-to-b from-transparent to-background" />
+        <div className="absolute inset-0 bg-linear-to-b from-transparent to-background" />
         <div className="absolute inset-x-0 bottom-0 mx-auto max-w-3xl px-5 pb-10">
           <Link
             to="/blog"

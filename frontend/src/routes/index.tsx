@@ -142,7 +142,7 @@ function EventsHome() {
           style={{ backgroundImage: featured?.posterGradient }}
         />
         <div className="absolute inset-0 -z-10 scanlines" />
-        <div className="absolute inset-0 -z-10 bg-gradient-to-b from-background/40 via-background/70 to-background" />
+        <div className="absolute inset-0 -z-10 bg-linear-to-b from-background/40 via-background/70 to-background" />
         <div className="mx-auto max-w-7xl px-5 pb-16 pt-14 md:pb-24 md:pt-20">
           <div className="chip mb-5 border-neon-cyan/40 text-neon-cyan">
             <span className="h-1.5 w-1.5 rounded-full bg-neon-cyan pulse-dot" /> Members & guests
@@ -159,7 +159,7 @@ function EventsHome() {
               <Link
                 to="/events/$slug"
                 params={{ slug: featured.slug }}
-                className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-neon-cyan to-neon-magenta px-5 py-3 text-sm font-semibold uppercase tracking-wider text-background neon-glow"
+                className="inline-flex items-center gap-2 rounded-full bg-linear-to-r from-neon-cyan to-neon-magenta px-5 py-3 text-sm font-semibold uppercase tracking-wider text-background neon-glow"
               >
                 <Sparkles className="h-4 w-4" /> Tonight: {featured.title.split("—")[0].trim()}
               </Link>
@@ -205,7 +205,7 @@ function EventsHome() {
               onClick={() => setCat(c)}
               className={`shrink-0 rounded-full border px-3.5 py-1.5 text-xs font-medium transition ${
                 cat === c
-                  ? "border-transparent bg-gradient-to-r from-neon-cyan to-neon-magenta text-background"
+                  ? "border-transparent bg-linear-to-r from-neon-cyan to-neon-magenta text-background"
                   : "border-hairline text-muted-foreground hover:text-foreground"
               }`}
             >
@@ -358,7 +358,7 @@ function EventsHome() {
                 key={day}
                 className={`aspect-square rounded-xl border p-2 transition ${
                   hasEvent
-                    ? "border-neon-cyan/40 bg-gradient-to-br from-neon-cyan/10 to-neon-magenta/10"
+                    ? "border-neon-cyan/40 bg-linear-to-br from-neon-cyan/10 to-neon-magenta/10"
                     : "border-hairline bg-surface/50"
                 }`}
               >
@@ -424,7 +424,7 @@ function ViewToggle({ view, onChange }: { view: View; onChange: (v: View) => voi
           onClick={() => onChange(o)}
           className={`rounded-full px-3.5 py-1.5 text-xs font-medium capitalize transition ${
             view === o
-              ? "bg-gradient-to-r from-neon-cyan to-neon-magenta text-background"
+              ? "bg-linear-to-r from-neon-cyan to-neon-magenta text-background"
               : "text-muted-foreground"
           }`}
         >

@@ -215,7 +215,7 @@ function TicketDetail() {
         <div className="overflow-hidden rounded-3xl border border-hairline bg-card neon-glow">
           <div className="relative h-32" style={{ backgroundImage: gradient }}>
             <div className="absolute inset-0 scanlines" />
-            <div className="absolute inset-0 bg-gradient-to-b from-transparent to-card" />
+            <div className="absolute inset-0 bg-linear-to-b from-transparent to-card" />
           </div>
 
           <div className="-mt-6 px-6">

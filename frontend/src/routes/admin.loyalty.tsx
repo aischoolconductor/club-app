@@ -180,7 +180,7 @@ function Loyalty() {
                   <tr key={u.id} className="hover:bg-surface/40">
                     <td className="px-5 py-3">
                       <div className="flex items-center gap-3">
-                        <div className="grid h-9 w-9 place-items-center rounded-full bg-gradient-to-br from-neon-cyan to-neon-magenta text-xs font-bold text-background">
+                        <div className="grid h-9 w-9 place-items-center rounded-full bg-linear-to-br from-neon-cyan to-neon-magenta text-xs font-bold text-background">
                           {u.name?.charAt(0)?.toUpperCase() ?? "?"}
                         </div>
                         <div>
@@ -348,7 +348,7 @@ function Loyalty() {
               <button
                 onClick={handleAssign}
                 disabled={saving || !assignForm.value}
-                className="flex-1 rounded-full bg-gradient-to-r from-neon-cyan to-neon-magenta px-5 py-2.5 text-xs font-semibold uppercase tracking-wider text-background"
+                className="flex-1 rounded-full bg-linear-to-r from-neon-cyan to-neon-magenta px-5 py-2.5 text-xs font-semibold uppercase tracking-wider text-background"
               >
                 {saving ? "Assigning…" : "Assign bonus"}
               </button>

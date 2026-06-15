@@ -68,7 +68,7 @@ function LoginPage() {
           >
             <ArrowLeft className="h-3 w-3" /> Back
           </Link>
-          <div className="grid h-12 w-12 place-items-center rounded-2xl bg-gradient-to-br from-neon-cyan to-neon-magenta neon-glow">
+          <div className="grid h-12 w-12 place-items-center rounded-2xl bg-linear-to-br from-neon-cyan to-neon-magenta neon-glow">
             <Sparkles className="h-5 w-5 text-background" />
           </div>
           <h1 className="mt-5 font-display text-3xl font-bold tracking-tight">Welcome back.</h1>
@@ -103,7 +103,7 @@ function LoginPage() {
             <button
               type="submit"
               disabled={loading}
-              className="w-full rounded-full bg-gradient-to-r from-neon-cyan to-neon-magenta py-3 text-sm font-semibold uppercase tracking-wider text-background neon-glow disabled:opacity-60"
+              className="w-full rounded-full bg-linear-to-r from-neon-cyan to-neon-magenta py-3 text-sm font-semibold uppercase tracking-wider text-background neon-glow disabled:opacity-60"
             >
               {loading ? (
                 <span className="inline-flex items-center gap-2">

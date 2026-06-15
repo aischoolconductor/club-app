@@ -141,7 +141,7 @@ function AdminBlog() {
         action={
           <button
             onClick={openCreate}
-            className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-neon-cyan to-neon-magenta px-4 py-2 text-xs font-semibold uppercase tracking-wider text-background neon-glow"
+            className="inline-flex items-center gap-2 rounded-full bg-linear-to-r from-neon-cyan to-neon-magenta px-4 py-2 text-xs font-semibold uppercase tracking-wider text-background neon-glow"
           >
             <Plus className="h-3.5 w-3.5" /> New post
           </button>
@@ -226,7 +226,7 @@ function AdminBlog() {
             <button
               onClick={handleSave}
               disabled={saving}
-              className="rounded-full bg-gradient-to-r from-neon-cyan to-neon-magenta px-5 py-2 text-xs font-semibold uppercase tracking-wider text-background"
+              className="rounded-full bg-linear-to-r from-neon-cyan to-neon-magenta px-5 py-2 text-xs font-semibold uppercase tracking-wider text-background"
             >
               {saving ? "Saving…" : editing ? "Update" : "Create"}
             </button>

@@ -13,7 +13,7 @@ export function EventPoster({ event, className = "" }: { event: ClubEvent; class
       }}
     >
       <div className="absolute inset-0 scanlines opacity-60" />
-      <div className="absolute inset-0 bg-gradient-to-t from-background/80 via-transparent to-transparent" />
+      <div className="absolute inset-0 bg-linear-to-t from-background/80 via-transparent to-transparent" />
       <div className="absolute left-3 top-3 chip border-foreground/20 bg-background/30 text-foreground">
         {event.category}
       </div>
@@ -37,7 +37,7 @@ export function EventCard({ event }: { event: ClubEvent }) {
   return (
     <div className="group relative overflow-hidden rounded-3xl border border-hairline bg-card transition hover:border-neon-cyan/60">
       <Link to="/events/$slug" params={{ slug: event.slug }}>
-        <EventPoster event={event} className="aspect-[16/10]" />
+        <EventPoster event={event} className="aspect-16/10" />
         <div className="absolute left-4 top-4 flex flex-col items-center rounded-xl bg-background/70 px-2.5 py-1.5 text-center backdrop-blur">
           <span className="text-lg font-bold leading-none">{day}</span>
           <span className="text-[9px] tracking-[0.2em] text-muted-foreground">{month}</span>

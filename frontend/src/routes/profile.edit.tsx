@@ -19,7 +19,7 @@ function EditProfile() {
 
         <div className="mt-8 space-y-6 rounded-3xl border border-hairline bg-card p-6">
           <div className="flex items-center gap-5">
-            <div className="grid h-20 w-20 place-items-center rounded-2xl bg-gradient-to-br from-neon-cyan to-neon-magenta font-display text-3xl font-bold text-background">IV</div>
+            <div className="grid h-20 w-20 place-items-center rounded-2xl bg-linear-to-br from-neon-cyan to-neon-magenta font-display text-3xl font-bold text-background">IV</div>
             <button className="rounded-full border border-hairline px-4 py-2 text-xs hover:border-neon-cyan">Upload new photo</button>
           </div>
 
@@ -39,7 +39,7 @@ function EditProfile() {
             <button className="text-xs text-destructive hover:underline">Delete account</button>
             <div className="flex gap-2">
               <Link to="/profile" className="rounded-full border border-hairline px-5 py-2.5 text-xs">Cancel</Link>
-              <button className="rounded-full bg-gradient-to-r from-neon-cyan to-neon-magenta px-5 py-2.5 text-xs font-semibold uppercase tracking-wider text-background">Save</button>
+              <button className="rounded-full bg-linear-to-r from-neon-cyan to-neon-magenta px-5 py-2.5 text-xs font-semibold uppercase tracking-wider text-background">Save</button>
             </div>
           </div>
         </div>

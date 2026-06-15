@@ -166,7 +166,7 @@ function UsersPage() {
                     <tr key={u.id} className="hover:bg-surface/40">
                       <td className="px-5 py-3">
                         <div className="flex items-center gap-3">
-                          <div className="grid h-9 w-9 place-items-center rounded-full bg-gradient-to-br from-neon-cyan to-neon-magenta text-xs font-bold text-background">
+                          <div className="grid h-9 w-9 place-items-center rounded-full bg-linear-to-br from-neon-cyan to-neon-magenta text-xs font-bold text-background">
                             {getInitials(u.name)}
                           </div>
                           <span className="font-medium">{u.name ?? "Unnamed"}</span>

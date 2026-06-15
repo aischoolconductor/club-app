@@ -94,7 +94,7 @@ function Dashboard() {
             </Link>
             <Link
               to="/admin/events/new"
-              className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-neon-cyan to-neon-magenta px-4 py-2 text-xs font-semibold uppercase tracking-wider text-background neon-glow"
+              className="inline-flex items-center gap-2 rounded-full bg-linear-to-r from-neon-cyan to-neon-magenta px-4 py-2 text-xs font-semibold uppercase tracking-wider text-background neon-glow"
             >
               <Plus className="h-3.5 w-3.5" /> Create event
             </Link>
@@ -168,7 +168,7 @@ function Dashboard() {
                     </div>
                     <div className="h-2 overflow-hidden rounded-full bg-surface-2">
                       <div
-                        className={`h-full bg-gradient-to-r ${grad}`}
+                        className={`h-full bg-linear-to-r ${grad}`}
                         style={{ width: `${c.percentage}%` }}
                       />
                     </div>
@@ -282,7 +282,7 @@ function UpcomingEvents() {
             </div>
             <div className="h-1.5 overflow-hidden rounded-full bg-surface-2">
               <div
-                className="h-full bg-gradient-to-r from-neon-cyan to-neon-magenta"
+                className="h-full bg-linear-to-r from-neon-cyan to-neon-magenta"
                 style={{ width: `${filled}%` }}
               />
             </div>

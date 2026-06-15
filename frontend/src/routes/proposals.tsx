@@ -21,7 +21,10 @@ export const Route = createFileRoute("/proposals")({
   component: ProposalsPage,
 });
 
-const statusConfig: Record<Proposal["status"], { label: string; className: string; icon: typeof Clock }> = {
+const statusConfig: Record<
+  Proposal["status"],
+  { label: string; className: string; icon: typeof Clock }
+> = {
   pending: {
     label: "Pending",
     className: "border-neon-cyan/40 text-neon-cyan",
@@ -97,7 +100,7 @@ function ProposalsPage() {
             </p>
             <Link
               to="/profile"
-              className="mt-4 inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-neon-cyan to-neon-magenta px-5 py-2.5 text-xs font-semibold uppercase tracking-wider text-background neon-glow"
+              className="mt-4 inline-flex items-center gap-2 rounded-full bg-linear-to-r from-neon-cyan to-neon-magenta px-5 py-2.5 text-xs font-semibold uppercase tracking-wider text-background neon-glow"
             >
               Propose an event
             </Link>
@@ -133,7 +136,8 @@ function ProposalsPage() {
                     )}
                     {p.expected_attendees && <span>~{p.expected_attendees} guests</span>}
                     <span>
-                      Submitted {new Date(p.created_at).toLocaleDateString("en", {
+                      Submitted{" "}
+                      {new Date(p.created_at).toLocaleDateString("en", {
                         year: "numeric",
                         month: "short",
                         day: "numeric",
