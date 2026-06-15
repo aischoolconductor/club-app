@@ -17,7 +17,7 @@ import { relations, type InferSelectModel } from "drizzle-orm";
 
 // ─── Enums ───────────────────────────────────────────────────────────────────
 
-export const userRoleEnum = pgEnum("user_role", ["user", "admin"]);
+export const userRoleEnum = pgEnum("user_role", ["user", "admin", "banned"]);
 export const orderStatusEnum = pgEnum("order_status", [
   "pending",
   "paid",
@@ -94,6 +94,7 @@ export const users = pgTable(
     avatar_url: varchar("avatar_url", { length: 512 }),
     role: userRoleEnum("role").notNull().default("user"),
     invite_code_used: uuid("invite_code_used"),
+    banned_at: timestamp("banned_at", { withTimezone: true }),
     created_at: timestamp("created_at", { withTimezone: true })
       .notNull()
       .defaultNow(),
