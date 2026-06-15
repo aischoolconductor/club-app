@@ -58,18 +58,15 @@ export default function RootLayout() {
           ),
         }}
       />
-      <Tabs.Screen
-        name="events/[slug]"
-        options={{
-          href: null,
-        }}
-      />
-      <Tabs.Screen
-        name="tickets/[id]"
-        options={{
-          href: null,
-        }}
-      />
+
+      {/* Hidden routes — accessible via navigation but not shown in tab bar */}
+      <Tabs.Screen name="blog/index" options={{ href: null }} />
+      <Tabs.Screen name="blog/[slug]" options={{ href: null }} />
+      <Tabs.Screen name="events/[slug]" options={{ href: null }} />
+      <Tabs.Screen name="tickets/[id]" options={{ href: null }} />
+      <Tabs.Screen name="menu" options={{ href: null }} />
+      <Tabs.Screen name="contact" options={{ href: null }} />
+      <Tabs.Screen name="proposals" options={{ href: null }} />
     </Tabs>
   );
 }
