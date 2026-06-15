@@ -1,0 +1,11 @@
+[install]
+# Use exact versions from the lockfile
+exact = true
+
+[run]
+# Bun's built-in file watcher is faster than nodemon
+# Use: bun --watch src/index.ts
+
+[test]
+# Vitest-compatible test runner (Phase 2+)
+# preload = "./src/test-setup.ts"

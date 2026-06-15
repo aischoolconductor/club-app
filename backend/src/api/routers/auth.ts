@@ -1,0 +1,206 @@
+import { z } from "zod";
+import { router, publicProcedure, adminProcedure, protectedProcedure } from "../trpc";
+import { users, inviteCodes, sessions } from "../../db/schema";
+import { eq, and, gte, sql } from "drizzle-orm";
+import { randomBytes, createHash } from "node:crypto";
+
+function hashPassword(password: string): string {
+  const salt = randomBytes(16).toString("hex");
+  const hash = createHash("sha256")
+    .update(salt + password)
+    .digest("hex");
+  return `${salt}:${hash}`;
+}
+
+function verifyPassword(password: string, stored: string): boolean {
+  const [salt, hash] = stored.split(":");
+  const testHash = createHash("sha256")
+    .update(salt + password)
+    .digest("hex");
+  return hash === testHash;
+}
+
+function generateToken(): string {
+  return randomBytes(48).toString("base64url");
+}
+
+function generateInviteCode(): string {
+  return randomBytes(4).toString("hex").toUpperCase();
+}
+
+export const authRouter = router({
+  // PUBLIC: Register with invite code
+  register: publicProcedure
+    .input(
+      z.object({
+        email: z.string().email().max(320),
+        password: z.string().min(8).max(128),
+        name: z.string().min(1).max(255).optional(),
+        invite_code: z.string().min(1).max(64),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      // Validate invite code
+      const [code] = await ctx.db
+        .select()
+        .from(inviteCodes)
+        .where(
+          and(
+            eq(inviteCodes.code, input.invite_code),
+            eq(inviteCodes.is_active, true),
+          ),
+        );
+
+      if (!code) throw new Error("Invalid invite code");
+      if (code.expires_at && new Date(code.expires_at) < new Date()) {
+        throw new Error("Invite code expired");
+      }
+      if (code.usage_count >= code.usage_limit) {
+        throw new Error("Invite code usage limit reached");
+      }
+
+      // Check email uniqueness
+      const [existing] = await ctx.db
+        .select()
+        .from(users)
+        .where(eq(users.email, input.email));
+      if (existing) throw new Error("Email already registered");
+
+      // Create user
+      const [user] = await ctx.db
+        .insert(users)
+        .values({
+          email: input.email,
+          password_hash: hashPassword(input.password),
+          name: input.name ?? null,
+          role: "user",
+          invite_code_used: code.id,
+        })
+        .returning();
+
+      // Increment invite code usage
+      await ctx.db
+        .update(inviteCodes)
+        .set({ usage_count: sql`usage_count + 1` })
+        .where(eq(inviteCodes.id, code.id));
+
+      const token = generateToken();
+      await ctx.db.insert(sessions).values({
+        user_id: user.id,
+        token,
+        expires_at: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
+      });
+
+      return { user, token };
+    }),
+
+  // PUBLIC: Login
+  login: publicProcedure
+    .input(
+      z.object({
+        email: z.string().email(),
+        password: z.string(),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      const [user] = await ctx.db
+        .select()
+        .from(users)
+        .where(eq(users.email, input.email));
+
+      if (!user) throw new Error("Invalid email or password");
+      if (!verifyPassword(input.password, user.password_hash)) {
+        throw new Error("Invalid email or password");
+      }
+
+      const token = generateToken();
+      await ctx.db.insert(sessions).values({
+        user_id: user.id,
+        token,
+        expires_at: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
+      });
+
+      return { user, token };
+    }),
+
+  // PROTECTED: Get current user
+  me: protectedProcedure.query(async ({ ctx }) => {
+    return ctx.user;
+  }),
+
+  // PROTECTED: Update profile
+  updateProfile: protectedProcedure
+    .input(
+      z.object({
+        name: z.string().min(1).max(255).optional(),
+        avatar_url: z.string().url().optional(),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      const [updated] = await ctx.db
+        .update(users)
+        .set({ ...input, updated_at: new Date() })
+        .where(eq(users.id, ctx.user.id))
+        .returning();
+      return updated;
+    }),
+
+  // ADMIN: Generate invite codes
+  generateInviteCodes: adminProcedure
+    .input(
+      z.object({
+        type: z.enum(["single", "multi", "batch"]),
+        usage_limit: z.number().int().min(1).max(10000).default(1),
+        expires_at: z.string().datetime().optional(),
+        count: z.number().int().min(1).max(100).default(1),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      const codes = [];
+      for (let i = 0; i < input.count; i++) {
+        const code = generateInviteCode();
+        const [inviteCode] = await ctx.db
+          .insert(inviteCodes)
+          .values({
+            code,
+            type: input.type,
+            usage_limit: input.usage_limit,
+            expires_at: input.expires_at
+              ? new Date(input.expires_at)
+              : null,
+            created_by: ctx.user.id,
+          })
+          .returning();
+        codes.push(inviteCode);
+      }
+      return codes;
+    }),
+
+  // ADMIN: List invite codes
+  listInviteCodes: adminProcedure
+    .input(
+      z.object({
+        limit: z.number().min(1).max(100).default(50),
+        offset: z.number().min(0).default(0),
+      }),
+    )
+    .query(async ({ ctx, input }) => {
+      return ctx.db
+        .select()
+        .from(inviteCodes)
+        .orderBy(sql`created_at DESC`)
+        .limit(input.limit)
+        .offset(input.offset);
+    }),
+
+  // ADMIN: Revoke invite code
+  revokeInviteCode: adminProcedure
+    .input(z.object({ id: z.string().uuid() }))
+    .mutation(async ({ ctx, input }) => {
+      await ctx.db
+        .update(inviteCodes)
+        .set({ is_active: false })
+        .where(eq(inviteCodes.id, input.id));
+      return { success: true };
+    }),
+});

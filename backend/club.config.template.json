@@ -1,0 +1,44 @@
+{
+  "club": {
+    "name": "VELVET/NOIR",
+    "slug": "velvet-noir",
+    "domain": "velvetnoir.club",
+    "plan_tier": "basic"
+  },
+  "branding": {
+    "logo_url": null,
+    "favicon_url": null,
+    "primary_color": "#00f0ff",
+    "accent_color": "#ff00aa",
+    "font_heading": "Space Grotesk",
+    "font_body": "Inter",
+    "club_tagline": "A private club for night people."
+  },
+  "database": {
+    "host": "localhost",
+    "port": 5432,
+    "name": "clubapp_velvetnoir",
+    "user": "clubapp",
+    "password": "clubapp"
+  },
+  "deploy": {
+    "port": 3001,
+    "cors_origins": ["http://localhost:5173"],
+    "s3_bucket": "club-media-velvetnoir"
+  },
+  "features": {
+    "ticketing": true,
+    "chat": false,
+    "loyalty": false,
+    "blog": false,
+    "menu": false
+  },
+  "admin": {
+    "email": "admin@velvetnoir.club",
+    "password": "admin123"
+  },
+  "scrape": {
+    "source_url": null,
+    "auto_import": false
+  }
+}
