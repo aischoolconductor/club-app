@@ -26,7 +26,7 @@ const API_BASE = import.meta.env.VITE_API_URL ?? "http://localhost:3001";
 // In-memory cache of club branding
 let cachedClub: ClubInfo | null = null;
 
-export async function fetchClubBranding(): Promise<ClubInfo> {
+export async function fetchClubBranding(): Promise<ClubInfo | null> {
   if (cachedClub) return cachedClub;
 
   const res = await fetch(`${API_BASE}/api/club`);
@@ -41,14 +41,19 @@ export async function fetchClubBranding(): Promise<ClubInfo> {
  * Convert a hex color to HSL values for Tailwind CSS variables.
  */
 export function hexToHSL(hex: string): string {
-  let r = 0, g = 0, b = 0;
+  let r = 0,
+    g = 0,
+    b = 0;
   const h = hex.replace("#", "");
   r = parseInt(h.substring(0, 2), 16) / 255;
   g = parseInt(h.substring(2, 4), 16) / 255;
   b = parseInt(h.substring(4, 6), 16) / 255;
 
-  const max = Math.max(r, g, b), min = Math.min(r, g, b);
-  let hue = 0, sat = 0, lum = (max + min) / 2;
+  const max = Math.max(r, g, b),
+    min = Math.min(r, g, b);
+  let hue = 0,
+    sat = 0,
+    lum = (max + min) / 2;
 
   if (max !== min) {
     const d = max - min;

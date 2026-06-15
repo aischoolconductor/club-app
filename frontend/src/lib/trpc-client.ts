@@ -1,5 +1,5 @@
 import { createTRPCClient, httpBatchLink } from "@trpc/client";
-import type { AppRouter } from "../../backend/src/api/router";
+import type { AppRouter } from "@/lib/app-router";
 
 const API_BASE = import.meta.env.VITE_API_URL ?? "http://localhost:3001";
 
