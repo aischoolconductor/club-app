@@ -7,6 +7,9 @@ import { dashboardRouter } from "./routers/dashboard";
 import { checkinsRouter } from "./routers/checkins";
 import { loyaltyRouter } from "./routers/loyalty";
 import { blogRouter } from "./routers/blog";
+import { chatRouter } from "./routers/chat";
+import { ratingsRouter } from "./routers/ratings";
+import { proposalsRouter } from "./routers/proposals";
 
 export const appRouter = router({
   clubs: clubsRouter,
@@ -17,6 +20,9 @@ export const appRouter = router({
   checkins: checkinsRouter,
   loyalty: loyaltyRouter,
   blog: blogRouter,
+  chat: chatRouter,
+  ratings: ratingsRouter,
+  proposals: proposalsRouter,
 });
 
 export type AppRouter = typeof appRouter;

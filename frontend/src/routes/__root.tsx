@@ -11,6 +11,7 @@ import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
+import { Toaster } from "@/components/ui/sonner";
 
 function NotFoundComponent() {
   return (
@@ -50,12 +51,18 @@ function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
         </p>
         <div className="mt-6 flex flex-wrap justify-center gap-2">
           <button
-            onClick={() => { router.invalidate(); reset(); }}
+            onClick={() => {
+              router.invalidate();
+              reset();
+            }}
             className="rounded-full bg-gradient-to-r from-neon-cyan to-neon-magenta px-5 py-2.5 text-xs font-semibold uppercase tracking-wider text-background"
           >
             Try again
           </button>
-          <a href="/" className="rounded-full border border-hairline px-5 py-2.5 text-xs font-semibold uppercase tracking-wider">
+          <a
+            href="/"
+            className="rounded-full border border-hairline px-5 py-2.5 text-xs font-semibold uppercase tracking-wider"
+          >
             Go home
           </a>
         </div>
@@ -70,10 +77,17 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { title: "VELVET/NOIR — Private Club" },
-      { name: "description", content: "A private club for night people. Events, tickets and community by invitation only." },
+      {
+        name: "description",
+        content:
+          "A private club for night people. Events, tickets and community by invitation only.",
+      },
       { name: "author", content: "VELVET/NOIR" },
       { property: "og:title", content: "VELVET/NOIR — Private Club" },
-      { property: "og:description", content: "Events, tickets, and after-hours by invitation only." },
+      {
+        property: "og:description",
+        content: "Events, tickets, and after-hours by invitation only.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -112,6 +126,7 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       <Outlet />
+      <Toaster position="top-right" richColors />
     </QueryClientProvider>
   );
 }

@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as TicketsRouteImport } from './routes/tickets'
+import { Route as ProposalsRouteImport } from './routes/proposals'
 import { Route as ProfileRouteImport } from './routes/profile'
 import { Route as OnboardingRouteImport } from './routes/onboarding'
 import { Route as MenuRouteImport } from './routes/menu'
@@ -30,10 +31,12 @@ import { Route as AuthAdminRouteImport } from './routes/auth.admin'
 import { Route as AdminUsersRouteImport } from './routes/admin.users'
 import { Route as AdminSettingsRouteImport } from './routes/admin.settings'
 import { Route as AdminSalesRouteImport } from './routes/admin.sales'
+import { Route as AdminProposalsRouteImport } from './routes/admin.proposals'
 import { Route as AdminMenuRouteImport } from './routes/admin.menu'
 import { Route as AdminLoyaltyRouteImport } from './routes/admin.loyalty'
 import { Route as AdminInviteCodesRouteImport } from './routes/admin.invite-codes'
 import { Route as AdminEventsRouteImport } from './routes/admin.events'
+import { Route as AdminChatRouteImport } from './routes/admin.chat'
 import { Route as AdminBrandingRouteImport } from './routes/admin.branding'
 import { Route as AdminBlogRouteImport } from './routes/admin.blog'
 import { Route as AdminEventsNewRouteImport } from './routes/admin.events.new'
@@ -42,6 +45,11 @@ import { Route as AdminEventsIdRouteImport } from './routes/admin.events.$id'
 const TicketsRoute = TicketsRouteImport.update({
   id: '/tickets',
   path: '/tickets',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ProposalsRoute = ProposalsRouteImport.update({
+  id: '/proposals',
+  path: '/proposals',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ProfileRoute = ProfileRouteImport.update({
@@ -144,6 +152,11 @@ const AdminSalesRoute = AdminSalesRouteImport.update({
   path: '/sales',
   getParentRoute: () => AdminRoute,
 } as any)
+const AdminProposalsRoute = AdminProposalsRouteImport.update({
+  id: '/proposals',
+  path: '/proposals',
+  getParentRoute: () => AdminRoute,
+} as any)
 const AdminMenuRoute = AdminMenuRouteImport.update({
   id: '/menu',
   path: '/menu',
@@ -162,6 +175,11 @@ const AdminInviteCodesRoute = AdminInviteCodesRouteImport.update({
 const AdminEventsRoute = AdminEventsRouteImport.update({
   id: '/events',
   path: '/events',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminChatRoute = AdminChatRouteImport.update({
+  id: '/chat',
+  path: '/chat',
   getParentRoute: () => AdminRoute,
 } as any)
 const AdminBrandingRoute = AdminBrandingRouteImport.update({
@@ -194,13 +212,16 @@ export interface FileRoutesByFullPath {
   '/menu': typeof MenuRoute
   '/onboarding': typeof OnboardingRoute
   '/profile': typeof ProfileRouteWithChildren
+  '/proposals': typeof ProposalsRoute
   '/tickets': typeof TicketsRouteWithChildren
   '/admin/blog': typeof AdminBlogRoute
   '/admin/branding': typeof AdminBrandingRoute
+  '/admin/chat': typeof AdminChatRoute
   '/admin/events': typeof AdminEventsRouteWithChildren
   '/admin/invite-codes': typeof AdminInviteCodesRoute
   '/admin/loyalty': typeof AdminLoyaltyRoute
   '/admin/menu': typeof AdminMenuRoute
+  '/admin/proposals': typeof AdminProposalsRoute
   '/admin/sales': typeof AdminSalesRoute
   '/admin/settings': typeof AdminSettingsRoute
   '/admin/users': typeof AdminUsersRoute
@@ -224,13 +245,16 @@ export interface FileRoutesByTo {
   '/menu': typeof MenuRoute
   '/onboarding': typeof OnboardingRoute
   '/profile': typeof ProfileRouteWithChildren
+  '/proposals': typeof ProposalsRoute
   '/tickets': typeof TicketsRouteWithChildren
   '/admin/blog': typeof AdminBlogRoute
   '/admin/branding': typeof AdminBrandingRoute
+  '/admin/chat': typeof AdminChatRoute
   '/admin/events': typeof AdminEventsRouteWithChildren
   '/admin/invite-codes': typeof AdminInviteCodesRoute
   '/admin/loyalty': typeof AdminLoyaltyRoute
   '/admin/menu': typeof AdminMenuRoute
+  '/admin/proposals': typeof AdminProposalsRoute
   '/admin/sales': typeof AdminSalesRoute
   '/admin/settings': typeof AdminSettingsRoute
   '/admin/users': typeof AdminUsersRoute
@@ -256,13 +280,16 @@ export interface FileRoutesById {
   '/menu': typeof MenuRoute
   '/onboarding': typeof OnboardingRoute
   '/profile': typeof ProfileRouteWithChildren
+  '/proposals': typeof ProposalsRoute
   '/tickets': typeof TicketsRouteWithChildren
   '/admin/blog': typeof AdminBlogRoute
   '/admin/branding': typeof AdminBrandingRoute
+  '/admin/chat': typeof AdminChatRoute
   '/admin/events': typeof AdminEventsRouteWithChildren
   '/admin/invite-codes': typeof AdminInviteCodesRoute
   '/admin/loyalty': typeof AdminLoyaltyRoute
   '/admin/menu': typeof AdminMenuRoute
+  '/admin/proposals': typeof AdminProposalsRoute
   '/admin/sales': typeof AdminSalesRoute
   '/admin/settings': typeof AdminSettingsRoute
   '/admin/users': typeof AdminUsersRoute
@@ -289,13 +316,16 @@ export interface FileRouteTypes {
     | '/menu'
     | '/onboarding'
     | '/profile'
+    | '/proposals'
     | '/tickets'
     | '/admin/blog'
     | '/admin/branding'
+    | '/admin/chat'
     | '/admin/events'
     | '/admin/invite-codes'
     | '/admin/loyalty'
     | '/admin/menu'
+    | '/admin/proposals'
     | '/admin/sales'
     | '/admin/settings'
     | '/admin/users'
@@ -319,13 +349,16 @@ export interface FileRouteTypes {
     | '/menu'
     | '/onboarding'
     | '/profile'
+    | '/proposals'
     | '/tickets'
     | '/admin/blog'
     | '/admin/branding'
+    | '/admin/chat'
     | '/admin/events'
     | '/admin/invite-codes'
     | '/admin/loyalty'
     | '/admin/menu'
+    | '/admin/proposals'
     | '/admin/sales'
     | '/admin/settings'
     | '/admin/users'
@@ -350,13 +383,16 @@ export interface FileRouteTypes {
     | '/menu'
     | '/onboarding'
     | '/profile'
+    | '/proposals'
     | '/tickets'
     | '/admin/blog'
     | '/admin/branding'
+    | '/admin/chat'
     | '/admin/events'
     | '/admin/invite-codes'
     | '/admin/loyalty'
     | '/admin/menu'
+    | '/admin/proposals'
     | '/admin/sales'
     | '/admin/settings'
     | '/admin/users'
@@ -382,6 +418,7 @@ export interface RootRouteChildren {
   MenuRoute: typeof MenuRoute
   OnboardingRoute: typeof OnboardingRoute
   ProfileRoute: typeof ProfileRouteWithChildren
+  ProposalsRoute: typeof ProposalsRoute
   TicketsRoute: typeof TicketsRouteWithChildren
   AuthAdminRoute: typeof AuthAdminRoute
   AuthLoginRoute: typeof AuthLoginRoute
@@ -397,6 +434,13 @@ declare module '@tanstack/react-router' {
       path: '/tickets'
       fullPath: '/tickets'
       preLoaderRoute: typeof TicketsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/proposals': {
+      id: '/proposals'
+      path: '/proposals'
+      fullPath: '/proposals'
+      preLoaderRoute: typeof ProposalsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/profile': {
@@ -539,6 +583,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminSalesRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/admin/proposals': {
+      id: '/admin/proposals'
+      path: '/proposals'
+      fullPath: '/admin/proposals'
+      preLoaderRoute: typeof AdminProposalsRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/admin/menu': {
       id: '/admin/menu'
       path: '/menu'
@@ -565,6 +616,13 @@ declare module '@tanstack/react-router' {
       path: '/events'
       fullPath: '/admin/events'
       preLoaderRoute: typeof AdminEventsRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/chat': {
+      id: '/admin/chat'
+      path: '/chat'
+      fullPath: '/admin/chat'
+      preLoaderRoute: typeof AdminChatRouteImport
       parentRoute: typeof AdminRoute
     }
     '/admin/branding': {
@@ -615,10 +673,12 @@ const AdminEventsRouteWithChildren = AdminEventsRoute._addFileChildren(
 interface AdminRouteChildren {
   AdminBlogRoute: typeof AdminBlogRoute
   AdminBrandingRoute: typeof AdminBrandingRoute
+  AdminChatRoute: typeof AdminChatRoute
   AdminEventsRoute: typeof AdminEventsRouteWithChildren
   AdminInviteCodesRoute: typeof AdminInviteCodesRoute
   AdminLoyaltyRoute: typeof AdminLoyaltyRoute
   AdminMenuRoute: typeof AdminMenuRoute
+  AdminProposalsRoute: typeof AdminProposalsRoute
   AdminSalesRoute: typeof AdminSalesRoute
   AdminSettingsRoute: typeof AdminSettingsRoute
   AdminUsersRoute: typeof AdminUsersRoute
@@ -628,10 +688,12 @@ interface AdminRouteChildren {
 const AdminRouteChildren: AdminRouteChildren = {
   AdminBlogRoute: AdminBlogRoute,
   AdminBrandingRoute: AdminBrandingRoute,
+  AdminChatRoute: AdminChatRoute,
   AdminEventsRoute: AdminEventsRouteWithChildren,
   AdminInviteCodesRoute: AdminInviteCodesRoute,
   AdminLoyaltyRoute: AdminLoyaltyRoute,
   AdminMenuRoute: AdminMenuRoute,
+  AdminProposalsRoute: AdminProposalsRoute,
   AdminSalesRoute: AdminSalesRoute,
   AdminSettingsRoute: AdminSettingsRoute,
   AdminUsersRoute: AdminUsersRoute,
@@ -681,6 +743,7 @@ const rootRouteChildren: RootRouteChildren = {
   MenuRoute: MenuRoute,
   OnboardingRoute: OnboardingRoute,
   ProfileRoute: ProfileRouteWithChildren,
+  ProposalsRoute: ProposalsRoute,
   TicketsRoute: TicketsRouteWithChildren,
   AuthAdminRoute: AuthAdminRoute,
   AuthLoginRoute: AuthLoginRoute,

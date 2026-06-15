@@ -415,55 +415,24 @@ export const blogPosts = pgTable(
   ],
 );
 
-// ─── Chat ─────────────────────────────────────────────────────────────────────
-
-export const chatRooms = pgTable("chat_rooms", {
-  id: uuid("id").primaryKey().defaultRandom(),
-  name: varchar("name", { length: 255 }).notNull(),
-  slug: varchar("slug", { length: 100 }).notNull().unique(),
-  is_private: boolean("is_private").notNull().default(false),
-  created_at: timestamp("created_at", { withTimezone: true })
-    .notNull()
-    .defaultNow(),
-});
+// ─── Chat ────────────────────────────────────────────────────────────────────
 
 export const chatMessages = pgTable(
   "chat_messages",
   {
     id: uuid("id").primaryKey().defaultRandom(),
-    room_id: uuid("room_id")
-      .notNull()
-      .references(() => chatRooms.id, { onDelete: "cascade" }),
     sender_id: uuid("sender_id")
       .notNull()
       .references(() => users.id),
-    content: text("content").notNull(),
-    is_deleted: boolean("is_deleted").notNull().default(false),
-    created_at: timestamp("created_at", { withTimezone: true })
-      .notNull()
-      .defaultNow(),
-  },
-  (t) => [index("chat_room_idx").on(t.room_id, t.created_at)],
-);
-
-export const privateMessages = pgTable(
-  "private_messages",
-  {
-    id: uuid("id").primaryKey().defaultRandom(),
-    sender_id: uuid("sender_id")
-      .notNull()
-      .references(() => users.id),
-    receiver_id: uuid("receiver_id")
-      .notNull()
-      .references(() => users.id),
-    content: text("content").notNull(),
-    read_at: timestamp("read_at", { withTimezone: true }),
+    receiver_id: uuid("receiver_id").references(() => users.id),
+    text: text("text").notNull(),
     created_at: timestamp("created_at", { withTimezone: true })
       .notNull()
       .defaultNow(),
   },
   (t) => [
-    index("pm_participants_idx").on(t.sender_id, t.receiver_id, t.created_at),
+    index("chat_community_idx").on(t.created_at),
+    index("chat_dm_idx").on(t.sender_id, t.receiver_id, t.created_at),
   ],
 );
 
@@ -543,20 +512,21 @@ export const eventRatings = pgTable(
 
 // ─── User-proposed events ─────────────────────────────────────────────────────
 
-export const proposedEvents = pgTable(
-  "proposed_events",
+export const eventProposals = pgTable(
+  "event_proposals",
   {
     id: uuid("id").primaryKey().defaultRandom(),
-    proposer_id: uuid("proposer_id")
+    user_id: uuid("user_id")
       .notNull()
       .references(() => users.id),
-    title: varchar("title", { length: 255 }).notNull(),
+    title: text("title").notNull(),
     description: text("description"),
-    category: varchar("category", { length: 100 }),
-    preferred_date: timestamp("preferred_date", { withTimezone: true }),
-    status: varchar("status", { length: 50 }).notNull().default("pending"), // pending | approved | rejected
+    proposed_date: timestamp("proposed_date", { withTimezone: true }),
+    expected_attendees: integer("expected_attendees"),
+    notes: text("notes"),
+    status: varchar("status", { length: 50 }).notNull().default("pending"),
     reviewed_by: uuid("reviewed_by").references(() => users.id),
-    review_note: text("review_note"),
+    reviewed_at: timestamp("reviewed_at", { withTimezone: true }),
     created_at: timestamp("created_at", { withTimezone: true })
       .notNull()
       .defaultNow(),
@@ -598,7 +568,8 @@ export const usersRelations = relations(users, ({ many, one }) => ({
   createdEvents: many(events, { relationName: "event_creator" }),
   inviteCodes: many(inviteCodes, { relationName: "invite_creator" }),
   ratings: many(eventRatings),
-  proposedEvents: many(proposedEvents, { relationName: "event_proposer" }),
+  chatMessages: many(chatMessages),
+  eventProposals: many(eventProposals, { relationName: "proposal_user" }),
   inviteCodeUsed: one(inviteCodes, {
     fields: [users.invite_code_used],
     references: [inviteCodes.id],
@@ -702,12 +673,10 @@ export type LoyaltyBonus = InferSelectModel<typeof loyaltyBonuses>;
 export type LoyaltyReward = InferSelectModel<typeof loyaltyRewards>;
 export type RewardRedemption = InferSelectModel<typeof rewardRedemptions>;
 export type BlogPost = InferSelectModel<typeof blogPosts>;
-export type ChatRoom = InferSelectModel<typeof chatRooms>;
 export type ChatMessage = InferSelectModel<typeof chatMessages>;
-export type PrivateMessage = InferSelectModel<typeof privateMessages>;
 export type MenuCategory = InferSelectModel<typeof menuCategories>;
 export type MenuItem = InferSelectModel<typeof menuItems>;
 export type MediaAsset = InferSelectModel<typeof mediaAssets>;
 export type EventRating = InferSelectModel<typeof eventRatings>;
-export type ProposedEvent = InferSelectModel<typeof proposedEvents>;
+export type EventProposal = InferSelectModel<typeof eventProposals>;
 export type PasswordResetToken = InferSelectModel<typeof passwordResetTokens>;

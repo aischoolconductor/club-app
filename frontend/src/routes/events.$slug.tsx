@@ -4,8 +4,9 @@ import { ClubHeader, MobileTabBar, ClubFooter } from "@/components/app/club-chro
 import { EventPoster } from "@/components/app/event-card";
 import type { ClubEvent, EventCategory } from "@/lib/mock-data";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Textarea } from "@/components/ui/textarea";
 import { trpc } from "@/lib/trpc-client";
-import { ArrowLeft, Calendar, MapPin, Share2, Ticket, Users } from "lucide-react";
+import { ArrowLeft, Calendar, MapPin, Share2, Star, Ticket, Users, Loader2 } from "lucide-react";
 
 export const Route = createFileRoute("/events/$slug")({
   head: () => ({
@@ -288,6 +289,8 @@ function EventDetail() {
             </div>
           )}
 
+          <RatingsSection eventId={apiEventId} />
+
           <div className="mt-10">
             <h3 className="mb-3 text-[11px] uppercase tracking-[0.22em] text-muted-foreground">
               House rules
@@ -463,6 +466,235 @@ function EventDetail() {
 
       <ClubFooter />
       <MobileTabBar />
+    </div>
+  );
+}
+
+type RatingWithUser = {
+  id: string;
+  user_id: string;
+  event_id: string;
+  rating: number;
+  comment: string | null;
+  created_at: string;
+  user_name: string | null;
+  user_avatar: string | null;
+};
+
+type RatingsData = {
+  ratings: RatingWithUser[];
+  average: number | null;
+  distribution: Record<number, number>;
+  count: number;
+};
+
+function RatingsSection({ eventId }: { eventId: string | null }) {
+  const [data, setData] = useState<RatingsData | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [showForm, setShowForm] = useState(false);
+  const [myRating, setMyRating] = useState(0);
+  const [myComment, setMyComment] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
+  const [submitted, setSubmitted] = useState(false);
+
+  const token = typeof window !== "undefined" ? localStorage.getItem("auth_token") : null;
+
+  const fetchRatings = () => {
+    if (!eventId) return;
+    setLoading(true);
+    trpc.ratings.getEventRatings
+      .query({ eventId })
+      .then((res: RatingsData) => setData(res))
+      .catch(() => setData(null))
+      .finally(() => setLoading(false));
+  };
+
+  useEffect(() => {
+    fetchRatings();
+  }, [eventId]);
+
+  const handleSubmit = async () => {
+    if (!eventId || myRating < 1 || myRating > 5 || submitting) return;
+    setSubmitting(true);
+    setSubmitError(null);
+    try {
+      await trpc.ratings.submitRating.mutate({
+        eventId,
+        rating: myRating,
+        comment: myComment.trim() || undefined,
+      });
+      setSubmitted(true);
+      setShowForm(false);
+      fetchRatings();
+    } catch (err: unknown) {
+      setSubmitError(err instanceof Error ? err.message : "Failed to submit rating");
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  function renderStars(rating: number, interactive = false) {
+    return Array.from({ length: 5 }, (_, i) => {
+      const filled = i < rating;
+      if (interactive) {
+        return (
+          <button
+            key={i}
+            type="button"
+            onClick={() => setMyRating(i + 1)}
+            className={`text-xl transition ${filled ? "text-neon-cyan" : "text-muted-foreground/30 hover:text-neon-cyan/50"}`}
+          >
+            {filled ? "★" : "☆"}
+          </button>
+        );
+      }
+      return (
+        <span key={i} className={filled ? "text-neon-cyan" : "text-muted-foreground/20"}>
+          ★
+        </span>
+      );
+    });
+  }
+
+  if (!eventId) return null;
+
+  return (
+    <div className="mt-10">
+      <div className="mb-4 flex items-center justify-between">
+        <h2 className="font-display text-2xl font-bold tracking-tight">Ratings & Reviews</h2>
+        {data && data.count > 0 && (
+          <span className="text-xs text-muted-foreground">
+            {data.count} review{data.count !== 1 ? "s" : ""}
+          </span>
+        )}
+      </div>
+
+      {loading ? (
+        <div className="space-y-4 rounded-3xl border border-hairline bg-card p-6">
+          {[1, 2].map((i) => (
+            <div key={i} className="space-y-2">
+              <Skeleton className="h-4 w-32" />
+              <Skeleton className="h-16 w-full rounded-xl" />
+            </div>
+          ))}
+        </div>
+      ) : data && data.count > 0 ? (
+        <div className="rounded-3xl border border-hairline bg-card p-6">
+          {/* Average */}
+          <div className="mb-6 flex items-center gap-4 rounded-2xl border border-hairline bg-surface/60 p-4">
+            <div className="font-display text-5xl font-bold text-neon-cyan">
+              {data.average?.toFixed(1)}
+            </div>
+            <div>
+              <div className="flex gap-0.5 text-lg">
+                {renderStars(Math.round(data.average ?? 0))}
+              </div>
+              <div className="mt-0.5 text-xs text-muted-foreground">
+                {data.count} rating{data.count !== 1 ? "s" : ""}
+              </div>
+            </div>
+          </div>
+
+          {/* Ratings list */}
+          <div className="space-y-4">
+            {data.ratings.map((r) => (
+              <div key={r.id} className="rounded-xl border border-hairline bg-surface/60 p-4">
+                <div className="mb-1.5 flex items-center justify-between">
+                  <div className="flex items-center gap-2">
+                    <div className="grid h-7 w-7 place-items-center rounded-full bg-surface-2 text-[10px] font-bold">
+                      {(r.user_name ?? "?")
+                        .split(" ")
+                        .map((p) => p[0])
+                        .join("")
+                        .toUpperCase()
+                        .slice(0, 2)}
+                    </div>
+                    <span className="text-sm font-medium">{r.user_name ?? "Member"}</span>
+                  </div>
+                  <div className="flex gap-0.5 text-sm">{renderStars(r.rating)}</div>
+                </div>
+                {r.comment && (
+                  <p className="text-sm leading-relaxed text-foreground/80">{r.comment}</p>
+                )}
+                <div className="mt-1.5 text-[10px] text-muted-foreground">
+                  {new Date(r.created_at).toLocaleDateString("en", {
+                    year: "numeric",
+                    month: "short",
+                    day: "numeric",
+                  })}
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      ) : (
+        <div className="rounded-3xl border border-hairline bg-card p-8 text-center">
+          <Star className="mx-auto h-8 w-8 text-muted-foreground/40" />
+          <p className="mt-2 text-sm text-muted-foreground">No ratings yet</p>
+        </div>
+      )}
+
+      {/* Rate form */}
+      {token && (
+        <div className="mt-4">
+          {!showForm ? (
+            <button
+              onClick={() => setShowForm(true)}
+              className="inline-flex items-center gap-2 rounded-full border border-hairline px-4 py-2 text-xs font-medium text-muted-foreground transition hover:border-neon-cyan hover:text-neon-cyan"
+            >
+              <Star className="h-3.5 w-3.5" />
+              {submitted ? "Rating submitted ✓" : "Rate this event"}
+            </button>
+          ) : (
+            <div className="rounded-2xl border border-hairline bg-card p-5">
+              <h3 className="mb-3 font-medium text-sm">Your rating</h3>
+
+              {/* Star selector */}
+              <div className="mb-3 flex items-center gap-1">
+                {renderStars(myRating, true)}
+                {myRating > 0 && (
+                  <span className="ml-2 text-xs text-muted-foreground">{myRating}/5</span>
+                )}
+              </div>
+
+              {/* Comment */}
+              <Textarea
+                value={myComment}
+                onChange={(e) => setMyComment(e.target.value)}
+                placeholder="Share your experience (optional)"
+                maxLength={1000}
+                rows={3}
+                className="mb-3 resize-none border-hairline bg-surface/60 text-sm"
+              />
+
+              {submitError && <p className="mb-3 text-xs text-destructive">{submitError}</p>}
+
+              <div className="flex items-center gap-2">
+                <button
+                  onClick={handleSubmit}
+                  disabled={myRating < 1 || submitting}
+                  className="rounded-full bg-gradient-to-r from-neon-cyan to-neon-magenta px-5 py-2 text-xs font-semibold uppercase tracking-wider text-background disabled:opacity-40"
+                >
+                  {submitting ? (
+                    <span className="inline-flex items-center gap-1.5">
+                      <Loader2 className="h-3.5 w-3.5 animate-spin" /> Submitting
+                    </span>
+                  ) : (
+                    "Submit"
+                  )}
+                </button>
+                <button
+                  onClick={() => setShowForm(false)}
+                  className="rounded-full border border-hairline px-4 py-2 text-xs text-muted-foreground hover:text-foreground"
+                >
+                  Cancel
+                </button>
+              </div>
+            </div>
+          )}
+        </div>
+      )}
     </div>
   );
 }
