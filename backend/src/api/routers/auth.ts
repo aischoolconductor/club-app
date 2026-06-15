@@ -1,7 +1,17 @@
 import { z } from "zod";
-import { router, publicProcedure, adminProcedure, protectedProcedure } from "../trpc";
-import { users, inviteCodes, sessions } from "../../db/schema";
-import { eq, and, gte, sql } from "drizzle-orm";
+import {
+  router,
+  publicProcedure,
+  adminProcedure,
+  protectedProcedure,
+} from "../trpc";
+import {
+  users,
+  inviteCodes,
+  sessions,
+  passwordResetTokens,
+} from "../../db/schema";
+import { eq, and, gte, lt, sql } from "drizzle-orm";
 import { randomBytes, createHash } from "node:crypto";
 
 function hashPassword(password: string): string {
@@ -165,9 +175,7 @@ export const authRouter = router({
             code,
             type: input.type,
             usage_limit: input.usage_limit,
-            expires_at: input.expires_at
-              ? new Date(input.expires_at)
-              : null,
+            expires_at: input.expires_at ? new Date(input.expires_at) : null,
             created_by: ctx.user.id,
           })
           .returning();
@@ -201,6 +209,66 @@ export const authRouter = router({
         .update(inviteCodes)
         .set({ is_active: false })
         .where(eq(inviteCodes.id, input.id));
+      return { success: true };
+    }),
+
+  // PUBLIC: Request password reset
+  requestPasswordReset: publicProcedure
+    .input(z.object({ email: z.string().email() }))
+    .mutation(async ({ ctx, input }) => {
+      const [user] = await ctx.db
+        .select({ id: users.id })
+        .from(users)
+        .where(eq(users.email, input.email));
+
+      if (user) {
+        const token = randomBytes(32).toString("hex");
+        await ctx.db.insert(passwordResetTokens).values({
+          user_id: user.id,
+          token,
+          expires_at: new Date(Date.now() + 60 * 60 * 1000),
+        });
+        // TODO: Send password reset email with the token link
+        console.log(
+          `[password-reset] Reset link for ${input.email}: ${process.env.APP_URL ?? "http://localhost:5173"}/reset-password?token=${token}`,
+        );
+      }
+
+      return { success: true };
+    }),
+
+  // PUBLIC: Reset password with token
+  resetPassword: publicProcedure
+    .input(
+      z.object({
+        token: z.string().min(1),
+        new_password: z.string().min(8).max(128),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      const [resetToken] = await ctx.db
+        .select()
+        .from(passwordResetTokens)
+        .where(
+          and(
+            eq(passwordResetTokens.token, input.token),
+            gte(passwordResetTokens.expires_at, new Date()),
+          ),
+        );
+
+      if (!resetToken) {
+        throw new Error("Invalid or expired reset token");
+      }
+
+      await ctx.db
+        .update(users)
+        .set({ password_hash: hashPassword(input.new_password) })
+        .where(eq(users.id, resetToken.user_id));
+
+      await ctx.db
+        .delete(passwordResetTokens)
+        .where(eq(passwordResetTokens.id, resetToken.id));
+
       return { success: true };
     }),
 });

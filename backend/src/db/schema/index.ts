@@ -276,7 +276,10 @@ export const checkIns = pgTable(
       .defaultNow(),
     checked_by: uuid("checked_by").references(() => users.id),
   },
-  (t) => [index("checkin_user_idx").on(t.user_id), index("checkin_event_idx").on(t.event_id)],
+  (t) => [
+    index("checkin_user_idx").on(t.user_id),
+    index("checkin_event_idx").on(t.event_id),
+  ],
 );
 
 export const loyaltyPoints = pgTable(
@@ -348,7 +351,10 @@ export const blogPosts = pgTable(
       .notNull()
       .defaultNow(),
   },
-  (t) => [index("blog_status_idx").on(t.status), index("blog_slug_idx").on(t.slug)],
+  (t) => [
+    index("blog_status_idx").on(t.status),
+    index("blog_slug_idx").on(t.slug),
+  ],
 );
 
 // ─── Chat ─────────────────────────────────────────────────────────────────────
@@ -474,9 +480,7 @@ export const eventRatings = pgTable(
       .notNull()
       .defaultNow(),
   },
-  (t) => [
-    uniqueIndex("rating_user_event_idx").on(t.user_id, t.event_id),
-  ],
+  (t) => [uniqueIndex("rating_user_event_idx").on(t.user_id, t.event_id)],
 );
 
 // ─── User-proposed events ─────────────────────────────────────────────────────
@@ -502,6 +506,24 @@ export const proposedEvents = pgTable(
   (t) => [index("proposal_status_idx").on(t.status)],
 );
 
+// ─── Password Reset Tokens ───────────────────────────────────────────────────
+
+export const passwordResetTokens = pgTable(
+  "password_reset_tokens",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    user_id: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    token: text("token").notNull().unique(),
+    expires_at: timestamp("expires_at", { withTimezone: true }).notNull(),
+    created_at: timestamp("created_at", { withTimezone: true })
+      .notNull()
+      .defaultNow(),
+  },
+  (t) => [index("password_reset_token_idx").on(t.token)],
+);
+
 // ─── Relations ────────────────────────────────────────────────────────────────
 
 export const clubsRelations = relations(clubs, () => ({}));
@@ -522,6 +544,7 @@ export const usersRelations = relations(users, ({ many, one }) => ({
     references: [inviteCodes.id],
     relationName: "used_invite",
   }),
+  passwordResetTokens: many(passwordResetTokens),
 }));
 
 export const eventsRelations = relations(events, ({ many, one }) => ({
@@ -548,7 +571,10 @@ export const ordersRelations = relations(orders, ({ many, one }) => ({
 }));
 
 export const orderItemsRelations = relations(orderItems, ({ one, many }) => ({
-  order: one(orders, { fields: [orderItems.order_id], references: [orders.id] }),
+  order: one(orders, {
+    fields: [orderItems.order_id],
+    references: [orders.id],
+  }),
   ticketType: one(ticketTypes, {
     fields: [orderItems.ticket_type_id],
     references: [ticketTypes.id],
@@ -567,9 +593,12 @@ export const blogPostsRelations = relations(blogPosts, ({ one }) => ({
   author: one(users, { fields: [blogPosts.author_id], references: [users.id] }),
 }));
 
-export const menuCategoriesRelations = relations(menuCategories, ({ many }) => ({
-  items: many(menuItems),
-}));
+export const menuCategoriesRelations = relations(
+  menuCategories,
+  ({ many }) => ({
+    items: many(menuItems),
+  }),
+);
 
 export const menuItemsRelations = relations(menuItems, ({ one }) => ({
   category: one(menuCategories, {
@@ -602,3 +631,4 @@ export type MenuItem = InferSelectModel<typeof menuItems>;
 export type MediaAsset = InferSelectModel<typeof mediaAssets>;
 export type EventRating = InferSelectModel<typeof eventRatings>;
 export type ProposedEvent = InferSelectModel<typeof proposedEvents>;
+export type PasswordResetToken = InferSelectModel<typeof passwordResetTokens>;
