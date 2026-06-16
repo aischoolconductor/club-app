@@ -3,11 +3,11 @@ project: ClubApp
 phase: 10
 status: complete
 created: 2026-06-12
-updated: 2026-06-15
+updated: 2026-06-16
 phases_total: 10
 phases_complete: 10
-requirements_total: 25
-requirements_complete: 25
+requirements_total: 38
+requirements_complete: 37
 ---
 
 # State: ClubApp
@@ -17,7 +17,7 @@ requirements_complete: 25
 See: .planning/PROJECT.md (updated 2026-06-12)
 
 **Core value:** Посетитель видит календарь событий клуба и покупает билет прямо в приложении
-**Current focus:** v1 Complete — all 10 phases delivered. Backend live at localhost:3001, PostgreSQL running via Docker, Frontend at localhost:8080. Awaiting API keys from user for production readiness.
+**Current focus:** v1 Complete — all 10 phases delivered. Backend live at localhost:3001, PostgreSQL running via Docker, Frontend at localhost:8080. DeepSeek API key received. Awaiting Stripe + Resend + S3 keys. Pushed to GitHub: https://github.com/Antropocosmist/club-app
 
 ## Phase Status
 
@@ -33,6 +33,12 @@ See: .planning/PROJECT.md (updated 2026-06-12)
 | 8 | Community v1 | ✓ Complete | — | 100% |
 | 9 | Social | ✓ Complete | — | 100% |
 | 10 | Polish & Launch | ✓ Complete | — | 100% |
+
+## Repository
+
+**GitHub:** https://github.com/Antropocosmist/club-app
+**Branch:** main
+**Last push:** 2026-06-16
 
 ## v1 Deliverables
 
@@ -63,6 +69,7 @@ See: .planning/PROJECT.md (updated 2026-06-12)
 
 ## Recent Activity
 
+- 2026-06-16: DeepSeek API key получен и проверен. Проект опубликован на GitHub (Antropocosmist/club-app)
 - 2026-06-15: All 10 phases complete. v1.1 + v2 features also implemented (chat, ratings, proposals, blog, loyalty, menu, contact)
 - 2026-06-15: Docker PostgreSQL 17 running, migrations applied, seed data loaded
 - 2026-06-15: Backend API server live at localhost:3001 (health OK, tRPC responding)
@@ -81,7 +88,7 @@ See: .planning/PROJECT.md (updated 2026-06-12)
 |---|---------|----------------|-----------------|
 | 1 | Stripe payments | `STRIPE_SECRET_KEY` + `STRIPE_WEBHOOK_SECRET` | `backend/.env` |
 | 2 | Email sending (password reset) | SMTP credentials or SendGrid/Resend API key | `backend/.env` |
-| 3 | Content scraper | `OPENAI_API_KEY` (for LLM extraction) | `backend/.env` |
+| 3 | Content scraper | ✅ `DEEPSEEK_API_KEY` — получен | `backend/.env` |
 | 4 | File uploads (logos, posters) | S3-compatible credentials (AWS S3, Cloudflare R2, etc.) | `backend/.env` |
 | 5 | iOS build | Apple Developer account ($99/year) | App Store Connect |
 | 6 | Android build | Google Play Developer account ($25 one-time) | Google Play Console |
