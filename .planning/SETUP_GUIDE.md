@@ -74,26 +74,37 @@ EMAIL_FROM=noreply@твой-домен.com
 
 ---
 
-## 3. OpenAI API Key (Content Scraper)
+## 3. DeepSeek API Key (Content Scraper)
 
-1. Открой https://platform.openai.com/signup
-2. Зарегистрируйся или войди
-3. Слева в меню: **API keys** (или прямой URL: https://platform.openai.com/api-keys)
-4. Нажми **Create new secret key**
+DeepSeek API совместим с OpenAI SDK — просто меняем base URL.
+
+1. Открой https://platform.deepseek.com/signup
+2. Зарегистрируйся (email или GitHub)
+3. После входа: слева **API Keys** (https://platform.deepseek.com/api_keys)
+4. Нажми **Create new API key**
 5. Назови `ClubApp Scraper`
-6. **Скопируй ключ** `sk-proj-...` (показывается только один раз!)
-7. Пополни баланс: https://platform.openai.com/settings/organization/billing
-   - Минимум $5, модель gpt-4o-mini тратит ~$0.15 на один скрапинг
+6. **Скопируй ключ** `sk-...` (показывается только один раз!)
+7. Пополни баланс: https://platform.deepseek.com/top_up
+   - Минимум $2, DeepSeek-V3 — ~500 скрапингов на $1
 
 ### Куда вставить
 
 В `.env`:
 
 ```env
-OPENAI_API_KEY=sk-proj-твой_ключ
+DEEPSEEK_API_KEY=sk-твой_ключ
+DEEPSEEK_BASE_URL=https://api.deepseek.com
 ```
 
----
+### Проверка
+
+```bash
+curl -X POST https://api.deepseek.com/v1/chat/completions \
+  -H "Authorization: Bearer sk-твой_ключ" \
+  -H "Content-Type: application/json" \
+  -d '{"model":"deepseek-chat","messages":[{"role":"user","content":"ping"}]}'
+# Должен вернуть JSON с ответом
+```
 
 ## 4. S3 Storage (Logo/Poster Uploads)
 
@@ -229,7 +240,7 @@ DATABASE_URL=postgresql://postgres.xxx:password@aws-0-region.pooler.supabase.com
 
 Сделай в этом порядке — от простого к сложному:
 
-1. ✅ **OpenAI ключ** (5 минут, нужна карта для пополнения)
+1. ✅ **DeepSeek ключ** (5 минут, пополнить от $2, ~500 скрапингов на $1)
 2. ✅ **Resend** (5 минут, бесплатно 100 писем/день)
 3. ✅ **Cloudflare R2** (10 минут, бесплатно 10 ГБ)
 4. ✅ **Stripe** (10 минут, test mode работает сразу)

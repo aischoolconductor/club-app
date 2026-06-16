@@ -14,7 +14,7 @@
  *   4. Import: Insert into database
  *   5. Review: Admin dashboard for approval
  *
- * Requires: Playwright (headless browser) + OpenAI/Claude API key
+ * Requires: Playwright (headless browser) + DeepSeek API key
  *
  * Usage:
  *   bun run src/provision/scraper.ts --url https://club-website.com --club-id <uuid>
