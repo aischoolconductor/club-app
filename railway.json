@@ -1,0 +1,10 @@
+{
+  "build": {
+    "builder": "NIXPACKS",
+    "buildCommand": "cd backend && bun install --frozen-lockfile"
+  },
+  "deploy": {
+    "startCommand": "cd backend && bun run src/index.ts",
+    "restartPolicyType": "ON_FAILURE"
+  }
+}

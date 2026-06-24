@@ -1,0 +1,6 @@
+{
+  "buildCommand": "cd frontend && bun install --frozen-lockfile && bun run build",
+  "outputDirectory": "frontend/dist/server",
+  "framework": "tanstackstart",
+  "installCommand": "cd frontend && bun install --frozen-lockfile"
+}
