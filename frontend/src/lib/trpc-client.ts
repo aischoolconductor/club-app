@@ -7,10 +7,6 @@ function getAuthToken(): string | null {
   return localStorage.getItem("auth_token");
 }
 
-// The proper AppRouter type is defined in app-router.ts.
-// Until the backend package is unified with the frontend, the client
-// is typed as any to avoid tRPC internal type constraint issues.
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
 export const trpc: any = createTRPCClient({
   links: [
     httpBatchLink({

@@ -104,6 +104,8 @@ export const users = pgTable(
     avatar_url: varchar("avatar_url", { length: 512 }),
     role: userRoleEnum("role").notNull().default("user"),
     invite_code_used: uuid("invite_code_used"),
+    google_id: varchar("google_id", { length: 255 }).unique(),
+    github_id: varchar("github_id", { length: 255 }).unique(),
     banned_at: timestamp("banned_at", { withTimezone: true }),
     created_at: timestamp("created_at", { withTimezone: true })
       .notNull()

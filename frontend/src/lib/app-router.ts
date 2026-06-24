@@ -17,6 +17,18 @@ export interface AppRouter {
         token: string;
       }>;
     };
+    googleAuth: {
+      mutate: (input: { credential: string }) => Promise<{
+        user: {
+          id: string;
+          email: string;
+          name: string | null;
+          role: string;
+          avatar_url: string | null;
+        };
+        token: string;
+      }>;
+    };
     register: {
       mutate: (input: {
         email: string;

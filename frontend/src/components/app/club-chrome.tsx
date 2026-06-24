@@ -1,5 +1,7 @@
 import { Link, useRouterState } from "@tanstack/react-router";
-import { Calendar, Ticket, MessagesSquare, User, Sparkles } from "lucide-react";
+import { useState, useRef, useEffect } from "react";
+import { Calendar, Ticket, MessagesSquare, User, Sparkles, Settings, LogOut } from "lucide-react";
+import { useAuth } from "@/lib/auth-context";
 
 const tabs = [
   { to: "/", label: "Events", icon: Calendar },
@@ -9,6 +11,29 @@ const tabs = [
 ] as const;
 
 export function ClubHeader() {
+  const { user, isLoading, logout } = useAuth();
+  const [menuOpen, setMenuOpen] = useState(false);
+  const menuRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    function handleClick(e: MouseEvent) {
+      if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
+        setMenuOpen(false);
+      }
+    }
+    document.addEventListener("mousedown", handleClick);
+    return () => document.removeEventListener("mousedown", handleClick);
+  }, []);
+
+  const initials = user?.name
+    ? user.name
+        .split(" ")
+        .map((n) => n[0])
+        .join("")
+        .toUpperCase()
+        .slice(0, 2)
+    : (user?.email?.slice(0, 2).toUpperCase() ?? "?");
+
   return (
     <header className="sticky top-0 z-40 glass border-b border-hairline">
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-5 py-3.5">
@@ -36,18 +61,81 @@ export function ClubHeader() {
         </nav>
 
         <div className="flex items-center gap-2">
-          <Link
-            to="/auth/login"
-            className="hidden rounded-full border border-hairline px-4 py-2 text-xs font-medium tracking-wide text-muted-foreground transition hover:border-neon-cyan hover:text-foreground sm:inline-block"
-          >
-            Sign in
-          </Link>
-          <Link
-            to="/auth/register"
-            className="rounded-full bg-linear-to-r from-neon-cyan to-neon-magenta px-4 py-2 text-xs font-semibold uppercase tracking-wider text-background neon-glow"
-          >
-            Invite code
-          </Link>
+          {isLoading ? (
+            <div className="h-8 w-8 animate-pulse rounded-full bg-surface-2" />
+          ) : user ? (
+            <div className="relative" ref={menuRef}>
+              <button
+                onClick={() => setMenuOpen(!menuOpen)}
+                className="flex items-center gap-2 rounded-full border border-hairline px-3 py-1.5 text-sm transition hover:border-neon-cyan"
+              >
+                <span className="grid h-7 w-7 place-items-center rounded-full bg-linear-to-br from-neon-cyan to-neon-magenta text-[11px] font-bold text-background">
+                  {initials}
+                </span>
+                <span className="hidden max-w-[120px] truncate sm:inline">
+                  {user.name ?? user.email}
+                </span>
+              </button>
+              {menuOpen && (
+                <div className="absolute right-0 top-full mt-2 w-56 rounded-2xl border border-hairline bg-surface p-2 shadow-xl">
+                  <div className="border-b border-hairline px-3 pb-2 mb-1">
+                    <div className="text-sm font-medium truncate">{user.name ?? user.email}</div>
+                    <div className="text-[10px] text-muted-foreground">{user.email}</div>
+                    <span className="mt-1 inline-block chip text-[10px] border-neon-cyan/40 text-neon-cyan">
+                      {user.role === "admin" ? "Admin" : "Member"}
+                    </span>
+                  </div>
+                  <Link
+                    to="/profile"
+                    onClick={() => setMenuOpen(false)}
+                    className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-muted-foreground hover:bg-surface-2 hover:text-foreground"
+                  >
+                    <User className="h-4 w-4" /> Profile
+                  </Link>
+                  <Link
+                    to="/tickets"
+                    onClick={() => setMenuOpen(false)}
+                    className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-muted-foreground hover:bg-surface-2 hover:text-foreground"
+                  >
+                    <Ticket className="h-4 w-4" /> My tickets
+                  </Link>
+                  {user.role === "admin" && (
+                    <Link
+                      to="/admin"
+                      onClick={() => setMenuOpen(false)}
+                      className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-neon-cyan hover:bg-surface-2"
+                    >
+                      <Settings className="h-4 w-4" /> Admin panel
+                    </Link>
+                  )}
+                  <button
+                    onClick={() => {
+                      setMenuOpen(false);
+                      logout();
+                    }}
+                    className="mt-1 flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm text-muted-foreground hover:bg-surface-2 hover:text-destructive"
+                  >
+                    <LogOut className="h-4 w-4" /> Sign out
+                  </button>
+                </div>
+              )}
+            </div>
+          ) : (
+            <>
+              <Link
+                to="/auth/login"
+                className="hidden rounded-full border border-hairline px-4 py-2 text-xs font-medium tracking-wide text-muted-foreground transition hover:border-neon-cyan hover:text-foreground sm:inline-block"
+              >
+                Sign in
+              </Link>
+              <Link
+                to="/auth/register"
+                className="rounded-full bg-linear-to-r from-neon-cyan to-neon-magenta px-4 py-2 text-xs font-semibold uppercase tracking-wider text-background neon-glow"
+              >
+                Invite code
+              </Link>
+            </>
+          )}
         </div>
       </div>
     </header>

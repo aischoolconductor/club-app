@@ -10,6 +10,7 @@ import { getStripe } from "./lib/stripe";
 import { getConfig } from "./lib/config";
 import type Stripe from "stripe";
 import type { Server as BunServer, ServerWebSocket } from "bun";
+import { githubAuthApp } from "./auth/github";
 
 type WSData = { userId: string };
 
@@ -22,6 +23,8 @@ app.use(
   cors({
     origin: process.env.CORS_ORIGIN?.split(",") ?? ["http://localhost:5173"],
     credentials: true,
+    allowMethods: ["GET", "POST", "OPTIONS"],
+    allowHeaders: ["Content-Type", "Authorization"],
   }),
 );
 
@@ -114,6 +117,7 @@ app.post("/api/webhooks/stripe", async (c) => {
   return c.json({ received: true });
 });
 
+app.route("/api/auth/github", githubAuthApp);
 // Auth middleware: extract user from token
 app.use("/trpc/*", async (c, next) => {
   const authHeader = c.req.header("authorization");

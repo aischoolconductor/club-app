@@ -13,6 +13,7 @@ import {
   Sparkles,
   LogOut,
 } from "lucide-react";
+import { useAuth } from "@/lib/auth-context";
 
 type NavItem = { to: string; label: string; icon: typeof LayoutDashboard; exact?: boolean };
 const nav: NavItem[] = [
@@ -29,7 +30,17 @@ const nav: NavItem[] = [
 ] as const;
 
 export function AdminSidebar() {
+  const { user, logout } = useAuth();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const initials = user?.name
+    ? user.name
+        .split(" ")
+        .map((n) => n[0])
+        .join("")
+        .toUpperCase()
+        .slice(0, 2)
+    : (user?.email?.slice(0, 2).toUpperCase() ?? "A");
+
   return (
     <aside className="hidden w-64 shrink-0 flex-col border-r border-hairline bg-surface/60 px-4 py-5 lg:flex">
       <Link to="/admin" className="mb-6 flex items-center gap-2.5 px-2">
@@ -69,19 +80,21 @@ export function AdminSidebar() {
       <div className="mt-4 rounded-2xl border border-hairline bg-surface-2 p-3 text-xs">
         <div className="mb-2 flex items-center gap-2">
           <div className="grid h-8 w-8 place-items-center rounded-full bg-linear-to-br from-neon-magenta to-neon-violet text-xs font-bold">
-            A
+            {initials}
           </div>
           <div>
-            <div className="font-medium text-foreground">Anouk Lev</div>
-            <div className="text-[10px] text-muted-foreground">Owner · Admin</div>
+            <div className="font-medium text-foreground">
+              {user?.name ?? user?.email ?? "Admin"}
+            </div>
+            <div className="text-[10px] text-muted-foreground">Admin</div>
           </div>
         </div>
-        <Link
-          to="/auth/login"
-          className="flex items-center gap-2 rounded-lg px-2 py-1.5 text-muted-foreground hover:text-foreground"
+        <button
+          onClick={logout}
+          className="flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-muted-foreground hover:text-destructive"
         >
           <LogOut className="h-3.5 w-3.5" /> Sign out
-        </Link>
+        </button>
       </div>
     </aside>
   );

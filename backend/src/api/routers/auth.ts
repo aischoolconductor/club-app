@@ -13,6 +13,7 @@ import {
 } from "../../db/schema";
 import { eq, and, gte, lt, sql } from "drizzle-orm";
 import { randomBytes, createHash } from "node:crypto";
+import { getConfig } from "../../lib/config";
 
 function hashPassword(password: string): string {
   const salt = randomBytes(16).toString("hex");
@@ -102,6 +103,77 @@ export const authRouter = router({
       });
 
       return { user, token };
+    }),
+
+  // PUBLIC: Google OAuth
+  googleAuth: publicProcedure
+    .input(z.object({ credential: z.string() }))
+    .mutation(async ({ ctx, input }) => {
+      const config = getConfig();
+      if (!config.GOOGLE_CLIENT_ID) {
+        throw new Error("Google OAuth not configured");
+      }
+
+      // Verify Google ID token
+      const res = await fetch(
+        `https://oauth2.googleapis.com/tokeninfo?id_token=${input.credential}`,
+      );
+      if (!res.ok) throw new Error("Invalid Google credential");
+
+      const ticket = (await res.json()) as {
+        email: string;
+        sub: string;
+        name?: string;
+        picture?: string;
+        aud: string;
+      };
+
+      // Verify audience matches our client ID
+      if (ticket.aud !== config.GOOGLE_CLIENT_ID) {
+        throw new Error("Token audience mismatch");
+      }
+
+      // Find user by google_id or email
+      const [existingById] = await ctx.db
+        .select()
+        .from(users)
+        .where(eq(users.google_id, ticket.sub));
+
+      if (existingById) {
+        const token = generateToken();
+        await ctx.db.insert(sessions).values({
+          user_id: existingById.id,
+          token,
+          expires_at: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
+        });
+        return { user: existingById, token };
+      }
+
+      // Try to link by email
+      const [existingByEmail] = await ctx.db
+        .select()
+        .from(users)
+        .where(eq(users.email, ticket.email));
+
+      if (existingByEmail) {
+        // Link Google ID to existing account
+        await ctx.db
+          .update(users)
+          .set({ google_id: ticket.sub, updated_at: new Date() })
+          .where(eq(users.id, existingByEmail.id));
+
+        const token = generateToken();
+        await ctx.db.insert(sessions).values({
+          user_id: existingByEmail.id,
+          token,
+          expires_at: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
+        });
+        return { user: existingByEmail, token };
+      }
+
+      throw new Error(
+        "Account not found. Register with an invite code first, then sign in with Google.",
+      );
     }),
 
   // PUBLIC: Login

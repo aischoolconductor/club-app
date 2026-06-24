@@ -28,6 +28,9 @@ const envSchema = z.object({
   DEEPSEEK_BASE_URL: z.string().url().default("https://api.deepseek.com"),
   SCRAPE_DEFAULT_URL: z.string().url().optional(),
   ADMIN_CHECKIN_PIN: z.string().default("0000"),
+  GOOGLE_CLIENT_ID: z.string().optional(),
+  GITHUB_CLIENT_ID: z.string().optional(),
+  GITHUB_CLIENT_SECRET: z.string().optional(),
 });
 
 export type EnvConfig = z.infer<typeof envSchema>;
@@ -38,7 +41,7 @@ export function loadConfig(): EnvConfig {
   if (_config) return _config;
   const parsed = envSchema.safeParse(process.env);
   if (!parsed.success) {
-    console.error("❌ Invalid environment configuration:");
+    console.error("Invalid environment configuration:");
     console.error(parsed.error.flatten());
     process.exit(1);
   }

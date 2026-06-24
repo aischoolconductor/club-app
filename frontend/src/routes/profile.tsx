@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ClubHeader, MobileTabBar } from "@/components/app/club-chrome";
+import { useAuth } from "@/lib/auth-context";
 import { trpc } from "@/lib/trpc-client";
 import { Textarea } from "@/components/ui/textarea";
 import { Input } from "@/components/ui/input";
@@ -58,6 +59,7 @@ const bonusLabel: Record<string, string> = {
 };
 
 function ProfilePage() {
+  const { user, logout } = useAuth();
   const [visitCount, setVisitCount] = useState<number | null>(null);
   const [checkins, setCheckins] = useState<CheckIn[]>([]);
   const [bonuses, setBonuses] = useState<Bonus[]>([]);
@@ -83,25 +85,32 @@ function ProfilePage() {
   }, []);
 
   const activeBonuses = bonuses.filter((b) => !b.is_redeemed);
+  const initials = user?.name
+    ? user.name
+        .split(" ")
+        .map((n) => n[0])
+        .join("")
+        .toUpperCase()
+        .slice(0, 2)
+    : (user?.email?.slice(0, 2).toUpperCase() ?? "?");
 
   return (
     <div className="min-h-screen pb-24 md:pb-0">
       <ClubHeader />
       <div className="mx-auto max-w-3xl px-5 pt-10">
-        {/* Profile card */}
         <div className="rounded-3xl border border-hairline bg-card p-6 neon-glow">
           <div className="flex items-center gap-4">
             <div className="grid h-20 w-20 place-items-center rounded-2xl bg-linear-to-br from-neon-cyan to-neon-magenta font-display text-3xl font-bold text-background">
-              IV
+              {initials}
             </div>
             <div className="min-w-0 flex-1">
               <div className="text-[10px] uppercase tracking-[0.22em] text-muted-foreground">
-                Member · since Sep 2025
+                {user?.role === "admin" ? "Admin" : "Member"}
               </div>
               <h1 className="mt-1 truncate font-display text-3xl font-bold tracking-tight">
-                Iris Volkova
+                {user?.name ?? user?.email ?? "Member"}
               </h1>
-              <div className="mt-0.5 text-sm text-muted-foreground">iris@volkova.io</div>
+              <div className="mt-0.5 text-sm text-muted-foreground">{user?.email}</div>
             </div>
             <Link
               to="/profile/edit"
@@ -114,11 +123,10 @@ function ProfilePage() {
           <div className="mt-6 grid grid-cols-3 gap-3">
             <Stat label="Visits" value={loading ? "…" : String(visitCount ?? 0)} />
             <Stat label="Bonuses" value={String(activeBonuses.length)} />
-            <Stat label="Loyalty tier" value="Velvet" />
+            <Stat label="Role" value={user?.role === "admin" ? "Admin" : "Member"} />
           </div>
         </div>
 
-        {/* Loyalty */}
         <section className="mt-8 rounded-3xl border border-hairline bg-card p-6">
           <div className="mb-3 flex items-center justify-between">
             <h2 className="font-display text-lg font-bold">Loyalty</h2>
@@ -152,7 +160,6 @@ function ProfilePage() {
             <p className="py-4 text-center text-sm text-muted-foreground">No active bonuses.</p>
           )}
 
-          {/* Redeemed bonuses */}
           {bonuses.some((b) => b.is_redeemed) && (
             <div className="mt-4">
               <div className="text-[10px] uppercase tracking-[0.18em] text-muted-foreground">
@@ -178,7 +185,6 @@ function ProfilePage() {
           )}
         </section>
 
-        {/* Visit history */}
         <section className="mt-8 rounded-3xl border border-hairline bg-card p-6">
           <h2 className="mb-4 font-display text-lg font-bold">Visit history</h2>
           {loading ? (
@@ -213,19 +219,18 @@ function ProfilePage() {
           )}
         </section>
 
-        {/* Propose Event */}
         <ProposeEventModal />
 
         <div className="mt-8 flex items-center justify-between rounded-2xl border border-hairline bg-surface/60 p-4 text-sm">
           <Link to="/tickets" className="inline-flex items-center gap-2 text-foreground">
             <Ticket className="h-4 w-4 text-neon-cyan" /> My tickets
           </Link>
-          <Link
-            to="/auth/login"
+          <button
+            onClick={logout}
             className="inline-flex items-center gap-2 text-muted-foreground hover:text-destructive"
           >
             <LogOut className="h-4 w-4" /> Sign out
-          </Link>
+          </button>
         </div>
         <div className="mt-3 text-center text-[10px] uppercase tracking-[0.2em] text-muted-foreground">
           v1.0.0 · build 2026.06.12
@@ -258,7 +263,7 @@ function ProposeEventModal() {
         expectedAttendees: expectedAttendees ? Number(expectedAttendees) : undefined,
         notes: notes.trim() || undefined,
       });
-      toast.success("Proposal submitted! We'll review it soon.");
+      toast.success("Proposal submitted!");
       setOpen(false);
       setTitle("");
       setDescription("");
